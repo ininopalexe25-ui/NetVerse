@@ -608,7 +608,11 @@ async function runAudit() {
           await page.waitForTimeout(500);
 
           const aiFeedback = await page.$('text=Analisis AI Assistant:');
-          recordCheck('AI Assistant semantic grading feedback rendered', !!aiFeedback);
+          const noUndefinedAi = await page.evaluate(() => {
+            const text = document.body.innerText;
+            return text.includes('Nilai AI:') && !text.includes('Nilai AI: undefined');
+          });
+          recordCheck('AI Assistant semantic grading feedback rendered', !!aiFeedback && noUndefinedAi);
 
           const conceptKey = await page.$('text=Lihat Panduan Konsep Ideal 🔑');
           recordCheck('Ideal concept guide accordion rendered', !!conceptKey);
@@ -1472,7 +1476,8 @@ async function runAudit() {
     await page.fill('#auth-username', 'Nopalexe');
     await page.fill('#auth-password', 'shiina123');
     await page.click('#btn-submit-auth');
-    await page.waitForTimeout(400);
+    await page.waitForFunction(() => !document.getElementById('auth-modal-backdrop'), { timeout: 8000 });
+    await page.waitForTimeout(300);
     const nopalLoginCheck = await page.evaluate(() => ({
       loggedIn: !!window.__netverseState.session,
       nickname: window.__netverseState.userProfile?.nama_lengkap,
@@ -1487,7 +1492,7 @@ async function runAudit() {
       window.__netverseState.authModalOpen = true;
       window.__renderApp();
     });
-    await page.waitForTimeout(250);
+    await page.waitForSelector('[data-select-auth-role="guru"]', { timeout: 5000 });
 
     // 2. Select Role 'Guru' and log in via standard Login form
     await page.click('[data-select-auth-role="guru"]');
@@ -1496,7 +1501,8 @@ async function runAudit() {
     await page.fill('#auth-tagname', 'GURU1');
     await page.fill('#auth-password', 'budi_guru123');
     await page.click('#btn-submit-auth');
-    await page.waitForTimeout(400);
+    await page.waitForFunction(() => !document.getElementById('auth-modal-backdrop'), { timeout: 8000 });
+    await page.waitForTimeout(300);
 
     {
       const teacherRoot = await page.$('#teacher-dashboard-root');
@@ -1541,7 +1547,8 @@ async function runAudit() {
     await page.fill('#auth-tagname', 'ADMN1');
     await page.fill('#auth-password', 'root_admin99');
     await page.click('#btn-submit-auth');
-    await page.waitForTimeout(400);
+    await page.waitForFunction(() => !document.getElementById('auth-modal-backdrop'), { timeout: 8000 });
+    await page.waitForTimeout(300);
 
     {
 

@@ -2948,7 +2948,7 @@ function attachEvents() {
 
   // Exam Essay AI Auto-grader Trigger
   document.querySelectorAll('[data-grade-essay]').forEach(btn => {
-    btn.addEventListener('click', (e) => {
+    btn.addEventListener('click', async (e) => {
       if (!state.session) {
         state.authModalOpen = true;
         state.authMode = 'login';
@@ -2971,7 +2971,7 @@ function attachEvents() {
         return;
       }
 
-      const result = gradeEssayWithAi(essayObj, studentAns, state.lang);
+      const result = await gradeEssayWithAi(essayObj, studentAns, state.lang);
       if (!state.examEssayResults) state.examEssayResults = {};
       state.examEssayResults[essayId] = result;
       renderApp();
@@ -3004,13 +3004,13 @@ function attachEvents() {
       }
 
       // Automatically evaluate any answered essays that haven't been evaluated yet
-      ASSESSMENT_ESSAYS.forEach(essay => {
+      for (const essay of ASSESSMENT_ESSAYS) {
         const studentAns = (state.examEssayAnswers && state.examEssayAnswers[essay.id]) || '';
         if (studentAns.trim() && (!state.examEssayResults || !state.examEssayResults[essay.id])) {
           if (!state.examEssayResults) state.examEssayResults = {};
-          state.examEssayResults[essay.id] = gradeEssayWithAi(essay, studentAns, state.lang);
+          state.examEssayResults[essay.id] = await gradeEssayWithAi(essay, studentAns, state.lang);
         }
-      });
+      }
 
       // Calculate PG score
       let pgCorrect = 0;
