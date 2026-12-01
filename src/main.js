@@ -702,13 +702,14 @@ async function sendSocraticQuery(userQuery) {
     console.warn('Gemini tutor primary attempt notice:', geminiErr);
   }
 
-  // 2. Secondary: Supabase Edge Function (socratic-tutor)
-  if (!tutorResult) {
+  // 2. Secondary: Supabase Edge Function (socratic-tutor, Indonesian primary)
+  if (!tutorResult && state.lang === 'id') {
     try {
       const { data } = await supabase.functions.invoke('socratic-tutor', {
         body: {
           query: q,
           context: activeContextName,
+          lang: state.lang,
           user_id: state.session?.user?.id || null,
           user_name: getEffectiveUserName()
         }
@@ -727,6 +728,8 @@ async function sendSocraticQuery(userQuery) {
 
   // 3. Tertiary: Local Socratic Heuristic Fallback (Multilingual)
   if (!tutorResult) {
+    const qLower = q.toLowerCase();
+    const isPin36Query = qLower.includes('pin 3') || qLower.includes('pin 6') || qLower.includes('green') || qLower.includes('t568');
     const fallbackByLang = {
       id: {
         response: `Kamu bertanya tentang "${q}". Coba kita pikirkan bersama: bagaimana pasangan kawat dan susunan pin pada kabel UTP membantu menjaga kualitas sinyal?`,
@@ -736,14 +739,23 @@ async function sendSocraticQuery(userQuery) {
           'Apa perbedaan susunan pin T568A dan T568B?'
         ]
       },
-      en: {
-        response: `You asked about "${q}". Let's reflect together: how do twisted wire pairs and pinout arrangements in UTP cabling maintain signal integrity?`,
-        concept: 'Network Engineering',
-        suggestedInquiries: [
-          'How do wire twists reduce electromagnetic interference?',
-          'What is the difference between T568A and T568B pinout standards?'
-        ]
-      },
+      en: isPin36Query
+        ? {
+            response: `Great engineering question, ${getEffectiveUserName()}! Historically, legacy RJ-11 telephone jacks occupied the exact center conductors (Pins 4 & 5 under USOC). To preserve backward compatibility when Ethernet RJ-45 (8P8C) was standardized, the second differential pair (Pins 3 & 6) had to straddle the center Blue pair. Why do you think keeping wire pairs tightly twisted right up to the modular plug is so critical for preventing Near-End Crosstalk (NEXT)?`,
+            concept: 'TIA/EIA-568B & USOC Architecture',
+            suggestedInquiries: [
+              'How does differential twist pitch cancel crosstalk?',
+              'What happens if T568A and T568B are mixed on one cable?'
+            ]
+          }
+        : {
+            response: `You asked about "${q}". Let's reflect together: how do twisted wire pairs and standardized pinout arrangements in UTP cabling preserve high-frequency signal integrity?`,
+            concept: 'Network Engineering',
+            suggestedInquiries: [
+              'How do wire twists reduce electromagnetic interference?',
+              'What is the difference between T568A and T568B pinout standards?'
+            ]
+          },
       jp: {
         response: `「${q}」についての質問ですね。一緒に考えてみましょう。UTPケーブルのツイストペアとピンアサインは、どのように信号の品質を保っているでしょうか？`,
         concept: 'ネットワーク工学',
@@ -782,8 +794,8 @@ async function sendSocraticQuery(userQuery) {
     context: activeContextName,
     question: q,
     aiResponse: tutorResult.response,
-    topic: tutorResult.concept || 'Diskusi Jaringan',
-    time: 'Baru saja'
+    topic: tutorResult.concept || (state.lang === 'en' ? 'Networking Discussion' : 'Diskusi Jaringan'),
+    time: state.lang === 'en' ? 'Just now' : 'Baru saja'
   });
 
   // Asynchronously log interaction to Supabase ai_tutor_logs table
@@ -3691,10 +3703,14 @@ function attachEvents() {
         id: `aud-${Date.now()}`,
         type: 'CRED_INSPECT',
         actor: `${state.userProfile?.nama_lengkap || 'Admin'} (ADMIN)`,
-        action: state.adminShowAllPasswords
-          ? 'Membuka tampilan seluruh password akun Guru & Murid (Root Inspection).'
-          : 'Menyembunyikan kembali tampilan password akun Guru & Murid.',
-        time: 'Baru saja'
+        action: state.lang === 'en'
+          ? (state.adminShowAllPasswords
+              ? 'Revealed all Teacher & Student account passwords (Root Inspection).'
+              : 'Masked Teacher & Student account passwords.')
+          : (state.adminShowAllPasswords
+              ? 'Membuka tampilan seluruh password akun Guru & Murid (Root Inspection).'
+              : 'Menyembunyikan kembali tampilan password akun Guru & Murid.'),
+        time: state.lang === 'en' ? 'Just now' : 'Baru saja'
       });
       renderApp();
     });
