@@ -14,6 +14,7 @@ export function renderUserProfileModal(state) {
   if (!state.viewingProfileUser) return '';
 
   const lang = state.lang || 'id';
+  const isEn = lang === 'en';
   const targetUser = state.viewingProfileUser;
   const isSelf = Boolean(
     state.session && (
@@ -24,14 +25,14 @@ export function renderUserProfileModal(state) {
   );
 
   const meta = extractProfileMetadata(targetUser);
-  const nickname = meta.nickname || targetUser.nama_lengkap || targetUser.player_name || 'Mahasiswa';
+  const nickname = meta.nickname || targetUser.nama_lengkap || targetUser.player_name || (isEn ? 'Student' : 'Mahasiswa');
   const uid = meta.uid;
   const totalXp = Number(targetUser.total_xp || targetUser.xp || 0);
   const level = Number(targetUser.level || Math.floor(totalXp / 500) + 1);
   const roleBadge = getRoleBadgeInfo(targetUser.role || meta.role || 'siswa', lang);
 
   // Compute Achievements
-  const achievements = computeAchievements(targetUser, state.scores || []);
+  const achievements = computeAchievements(targetUser, state.scores || [], lang);
 
   // Performance stats
   const userScores = (state.scores || []).filter(s => 
@@ -88,7 +89,7 @@ export function renderUserProfileModal(state) {
                   <span>🆔</span>
                   <span>${uid}</span>
                 </span>
-                <span class="text-[10px] text-slate-500 font-mono">UID Permanen</span>
+                <span class="text-[10px] text-slate-500 font-mono">${isEn ? 'Permanent UID' : 'UID Permanen'}</span>
               </div>
             </div>
           </div>
@@ -101,12 +102,12 @@ export function renderUserProfileModal(state) {
               </div>
               <div>
                 <div class="text-xs font-semibold text-white">${t('leaderboard.level', lang)} ${level}</div>
-                <div class="text-[10px] text-slate-400">NetVerse Academy Student</div>
+                <div class="text-[10px] text-slate-400">NetVerse Academy Member</div>
               </div>
             </div>
             <div class="text-right">
               <div class="text-xs font-mono font-bold text-amber-400">${totalXp} XP</div>
-              <div class="text-[10px] text-slate-500">Total Perolehan</div>
+              <div class="text-[10px] text-slate-500">${isEn ? 'Total Earned' : 'Total Perolehan'}</div>
             </div>
           </div>
 
@@ -115,9 +116,9 @@ export function renderUserProfileModal(state) {
             <div class="mt-3.5 p-3 rounded-xl bg-blue-500/[0.06] border border-blue-500/20 space-y-2">
               <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold text-blue-300 flex items-center gap-1.5">
-                  <span>🔒</span> Kredensial Login Privat (Hanya Anda)
+                  <span>🔒</span> ${isEn ? 'Private Login Credentials (Only You)' : 'Kredensial Login Privat (Hanya Anda)'}
                 </span>
-                <span class="text-[9px] font-mono text-blue-400/80 uppercase">Disembunyikan dari Publik</span>
+                <span class="text-[9px] font-mono text-blue-400/80 uppercase">${isEn ? 'Hidden from Public' : 'Disembunyikan dari Publik'}</span>
               </div>
               <div class="grid grid-cols-2 gap-2 text-xs font-mono pt-1">
                 <div class="p-2 rounded-lg bg-black/40 border border-white/10">
@@ -125,7 +126,7 @@ export function renderUserProfileModal(state) {
                   <div class="font-bold text-white mt-0.5 truncate">@${state.userProfile?.username || meta.nickname.toLowerCase()}</div>
                 </div>
                 <div class="p-2 rounded-lg bg-black/40 border border-white/10">
-                  <div class="text-[10px] text-slate-400 font-sans">Tagname (5 Digit)</div>
+                  <div class="text-[10px] text-slate-400 font-sans">${isEn ? 'Tagname (5 Chars)' : 'Tagname (5 Digit)'}</div>
                   <div class="font-bold text-amber-400 mt-0.5 tracking-wider">#${state.userProfile?.tagname || meta.tagname}</div>
                 </div>
               </div>
@@ -134,20 +135,20 @@ export function renderUserProfileModal(state) {
             <!-- IF PUBLIC: Explicit Notice of Strict Privacy Protection -->
             <div class="mt-3 px-3 py-2 rounded-lg bg-white/[0.02] border border-white/[0.05] flex items-center justify-between text-[11px] text-slate-400">
               <span class="flex items-center gap-1.5">
-                <span class="text-emerald-400">🛡️</span> Privasi Terlindungi
+                <span class="text-emerald-400">🛡️</span> ${isEn ? 'Privacy Protected' : 'Privasi Terlindungi'}
               </span>
-              <span class="text-[10px] text-slate-500">Username & Tagname dirahasiakan</span>
+              <span class="text-[10px] text-slate-500">${isEn ? 'Username & Tagname hidden' : 'Username & Tagname dirahasiakan'}</span>
             </div>
           `}
 
           <!-- Performance Bento Grid -->
           <div class="mt-3.5 grid grid-cols-2 gap-2">
             <div class="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.06]">
-              <div class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Akurasi Terbaik</div>
+              <div class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">${isEn ? 'Best Accuracy' : 'Akurasi Terbaik'}</div>
               <div class="text-sm font-bold text-white mt-0.5 font-mono">${bestAccuracy > 0 ? `${bestAccuracy.toFixed(0)}%` : '-'}</div>
             </div>
             <div class="p-2.5 rounded-lg bg-white/[0.02] border border-white/[0.06]">
-              <div class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Waktu Tercepat</div>
+              <div class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">${isEn ? 'Fastest Time' : 'Waktu Tercepat'}</div>
               <div class="text-sm font-bold text-emerald-400 mt-0.5 font-mono">${bestTime > 0 && bestTime < 999 ? `${bestTime}s` : '-'}</div>
             </div>
           </div>
@@ -156,10 +157,10 @@ export function renderUserProfileModal(state) {
           <div class="mt-4 space-y-2">
             <div class="flex items-center justify-between">
               <h4 class="text-xs font-bold text-white flex items-center gap-1.5">
-                <span>🏆</span> Raihan & Pencapaian
+                <span>🏆</span> ${isEn ? 'Achievements & Badges' : 'Raihan & Pencapaian'}
               </h4>
               <span class="text-[10px] font-mono text-amber-400 font-semibold">
-                ${achievements.filter(a => a.unlocked).length} / ${achievements.length} Terbuka
+                ${achievements.filter(a => a.unlocked).length} / ${achievements.length} ${isEn ? 'Unlocked' : 'Terbuka'}
               </span>
             </div>
 
@@ -194,7 +195,7 @@ export function renderUserProfileModal(state) {
                 class="flex-1 py-2 px-3 rounded-lg bg-amber-400 hover:bg-amber-300 text-black text-xs font-bold transition-all shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <span>💬</span>
-                <span>Kirim Pesan Obrolan</span>
+                <span>${isEn ? 'Send Chat Message' : 'Kirim Pesan Obrolan'}</span>
               </button>
             ` : ''}
 
@@ -203,7 +204,7 @@ export function renderUserProfileModal(state) {
               id="btn-close-profile-view" 
               class="${isSelf ? 'w-full' : ''} py-2 px-4 rounded-lg bg-white/[0.06] hover:bg-white/10 border border-white/10 text-xs font-semibold text-white transition-colors cursor-pointer"
             >
-              Tutup
+              ${isEn ? 'Close' : 'Tutup'}
             </button>
           </div>
 

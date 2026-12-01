@@ -12,21 +12,42 @@ import { searchUsers, extractProfileMetadata } from '../utils/userProfiles.js';
  */
 export function renderSocialHub(state) {
   const lang = state.lang || 'id';
+  const isEn = lang === 'en';
   const searchQuery = state.socialSearchQuery || '';
   const activeChat = state.activeChatTarget || 'global'; // 'global' or friend nickname
   const chatMessages = state.chatMessages || [];
+
+  const seedMsgEn = {
+    'msg-seed-1': 'Hello everyone! Is anyone practicing T568B cable crimping right now?',
+    'msg-seed-2': 'Hi Shiina! Make sure Pin 3 (White-Green) and Pin 6 (Green) straddle the Blue pair.',
+    'msg-seed-3': 'Awesome tip! Achieved 100% accuracy in 21 seconds 🎯'
+  };
 
   // Filter messages for current active chat
   const currentMessages = activeChat === 'global'
     ? chatMessages.filter(m => !m.recipient || m.recipient === 'global')
     : chatMessages.filter(m => 
-        (m.recipient === activeChat && (m.sender === state.userProfile?.nama_lengkap || m.sender === 'Anda')) ||
-        (m.sender === activeChat && (!m.recipient || m.recipient === state.userProfile?.nama_lengkap || m.recipient === 'Anda'))
+        (m.recipient === activeChat && (m.sender === state.userProfile?.nama_lengkap || m.sender === 'Anda' || m.sender === 'You')) ||
+        (m.sender === activeChat && (!m.recipient || m.recipient === state.userProfile?.nama_lengkap || m.recipient === 'Anda' || m.recipient === 'You'))
       );
 
   // All known community users (from profiles + scores)
   const allUsers = state.communityUsers || [];
   const searchResults = searchQuery ? searchUsers(searchQuery, allUsers) : [];
+
+  const quickChips = isEn
+    ? [
+        '👋 Hello fellow networking learners!',
+        '⚡ Any tips for T568B cable crimping?',
+        '🎯 Who already reached 100% accuracy?',
+        '📚 Let’s study the syllabus modules together!'
+      ]
+    : [
+        '👋 Halo semua rekan TKJ!',
+        '⚡ Ada tips crimping kabel T568B?',
+        '🎯 Siapa yang sudah capai akurasi 100%?',
+        '📚 Ayo belajar modul materi bersama!'
+      ];
 
   return `
     <div class="space-y-6 pt-20 sm:pt-24 animate-fadeIn pb-12">
@@ -37,13 +58,15 @@ export function renderSocialHub(state) {
           <div class="max-w-2xl">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-amber-400/10 border border-amber-400/20 text-amber-400 text-xs font-semibold uppercase tracking-wider mb-3">
               <span>👥</span>
-              <span>Komunitas & Obrolan Mahasiswa NetVerse</span>
+              <span>${isEn ? 'NetVerse Student Community & Chat' : 'Komunitas & Obrolan Mahasiswa NetVerse'}</span>
             </div>
             <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-              Pusat Sosial, Teman & Obrolan
+              ${isEn ? 'Social Hub, Friends & Live Chat' : 'Pusat Sosial, Teman & Obrolan'}
             </h1>
             <p class="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
-              Cari rekan belajar menggunakan <strong>Nickname</strong> atau <strong>UID</strong> permanen, jalin obrolan langsung, dan diskusikan materi jaringan dalam satu ruang terpadu.
+              ${isEn
+                ? 'Find study partners by <strong>Nickname</strong> or permanent <strong>UID</strong>, start 1-on-1 direct messages, and discuss networking labs in one unified space.'
+                : 'Cari rekan belajar menggunakan <strong>Nickname</strong> atau <strong>UID</strong> permanen, jalin obrolan langsung, dan diskusikan materi jaringan dalam satu ruang terpadu.'}
             </p>
           </div>
         </div>
@@ -60,7 +83,7 @@ export function renderSocialHub(state) {
             <div class="bezel-core p-4 sm:p-5 space-y-3.5">
               <div class="flex items-center justify-between">
                 <h3 class="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
-                  <span>🔍</span> Cari Pengguna & Teman
+                  <span>🔍</span> ${isEn ? 'Search Users & Friends' : 'Cari Pengguna & Teman'}
                 </h3>
                 <span class="text-[10px] font-mono text-amber-400 font-semibold bg-amber-400/10 px-2 py-0.5 rounded-md border border-amber-400/20">
                   Input: Nickname / UID
@@ -73,7 +96,7 @@ export function renderSocialHub(state) {
                   type="text" 
                   id="input-social-search" 
                   value="${searchQuery}"
-                  placeholder="Ketik Nickname atau UID (cth. Shiina atau NV-849201)..." 
+                  placeholder="${isEn ? 'Type Nickname or UID (e.g., Shiina or NV-849201)...' : 'Ketik Nickname atau UID (cth. Shiina atau NV-849201)...'}" 
                   class="w-full pl-9 pr-8 py-2.5 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition-colors"
                 />
                 <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔎</span>
@@ -93,7 +116,7 @@ export function renderSocialHub(state) {
                 <div id="social-search-results" class="mt-2 space-y-2 max-h-56 overflow-y-auto custom-scrollbar p-1">
                   ${searchResults.length > 0 ? searchResults.map(u => {
                     const meta = extractProfileMetadata(u);
-                    const name = meta.nickname || u.nama_lengkap || 'Mahasiswa';
+                    const name = meta.nickname || u.nama_lengkap || (isEn ? 'Student' : 'Mahasiswa');
                     const uid = meta.uid;
                     const level = u.level || 1;
                     return `
@@ -113,16 +136,16 @@ export function renderSocialHub(state) {
                             data-view-profile="${name}"
                             data-user-uid="${uid}"
                             class="px-2 py-1 rounded-md bg-white/[0.06] hover:bg-white/15 text-slate-300 text-[11px] font-medium border border-white/10 transition-colors cursor-pointer"
-                            title="Lihat Profil"
+                            title="${isEn ? 'View Profile' : 'Lihat Profil'}"
                           >
-                            Profil
+                            ${isEn ? 'Profile' : 'Profil'}
                           </button>
                           <button 
                             type="button" 
                             data-select-chat="${name}"
                             data-chat-uid="${uid}"
                             class="px-2 py-1 rounded-md bg-amber-400/20 hover:bg-amber-400/30 text-amber-300 text-[11px] font-bold border border-amber-400/30 transition-colors cursor-pointer"
-                            title="Mulai Chat"
+                            title="${isEn ? 'Start Chat' : 'Mulai Chat'}"
                           >
                             Chat 💬
                           </button>
@@ -131,7 +154,7 @@ export function renderSocialHub(state) {
                     `;
                   }).join('') : `
                     <div class="p-4 text-center rounded-lg bg-white/[0.02] border border-dashed border-white/10 text-xs text-slate-400">
-                      Tidak ditemukan pengguna dengan Nickname atau UID tersebut.
+                      ${isEn ? 'No users found matching that Nickname or UID.' : 'Tidak ditemukan pengguna dengan Nickname atau UID tersebut.'}
                     </div>
                   `}
                 </div>
@@ -143,7 +166,7 @@ export function renderSocialHub(state) {
           <div class="bezel-shell">
             <div class="bezel-core p-4 sm:p-5 space-y-3">
               <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                Saluran Obrolan (Chats)
+                ${isEn ? 'Chat Channels' : 'Saluran Obrolan (Chats)'}
               </h3>
 
               <div class="space-y-1.5">
@@ -163,13 +186,13 @@ export function renderSocialHub(state) {
                     </div>
                     <div class="min-w-0">
                       <div class="text-xs font-bold text-white truncate flex items-center gap-1.5">
-                        <span>Ruang Global NetVerse</span>
+                        <span>${isEn ? 'NetVerse Global Lounge' : 'Ruang Global NetVerse'}</span>
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                       </div>
-                      <div class="text-[10px] text-slate-400 truncate mt-0.5">Semua Mahasiswa & Pengguna</div>
+                      <div class="text-[10px] text-slate-400 truncate mt-0.5">${isEn ? 'All Students & Users' : 'Semua Mahasiswa & Pengguna'}</div>
                     </div>
                   </div>
-                  <span class="text-[10px] font-mono text-amber-400 font-semibold uppercase">Umum</span>
+                  <span class="text-[10px] font-mono text-amber-400 font-semibold uppercase">${isEn ? 'Public' : 'Umum'}</span>
                 </button>
 
                 <!-- Direct Messages List -->
@@ -191,7 +214,7 @@ export function renderSocialHub(state) {
                         </div>
                         <div class="min-w-0">
                           <div class="text-xs font-semibold text-white truncate">${contactName}</div>
-                          <div class="text-[10px] text-slate-400 truncate mt-0.5">Obrolan Langsung (1-on-1)</div>
+                          <div class="text-[10px] text-slate-400 truncate mt-0.5">${isEn ? 'Direct Message (1-on-1)' : 'Obrolan Langsung (1-on-1)'}</div>
                         </div>
                       </div>
                       <span class="text-[9px] font-mono text-slate-500 uppercase">DM</span>
@@ -217,12 +240,14 @@ export function renderSocialHub(state) {
                   </div>
                   <div class="min-w-0">
                     <h3 class="text-sm font-bold text-white truncate">
-                      ${activeChat === 'global' ? 'Ruang Diskusi Global Mahasiswa' : `Obrolan dengan ${activeChat}`}
+                      ${activeChat === 'global'
+                        ? (isEn ? 'Global Student Discussion Room' : 'Ruang Diskusi Global Mahasiswa')
+                        : (isEn ? `Chat with ${activeChat}` : `Obrolan dengan ${activeChat}`)}
                     </h3>
                     <p class="text-[11px] text-slate-400 truncate">
                       ${activeChat === 'global' 
-                        ? 'Saluran publik langsung untuk semua siswa TKJ' 
-                        : 'Obrolan pribadi 1-on-1'}
+                        ? (isEn ? 'Live public channel for all networking students' : 'Saluran publik langsung untuk semua siswa TKJ') 
+                        : (isEn ? 'Private 1-on-1 conversation' : 'Obrolan pribadi 1-on-1')}
                     </p>
                   </div>
                 </div>
@@ -234,7 +259,7 @@ export function renderSocialHub(state) {
                     class="px-2.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/15 border border-white/10 text-xs text-amber-400 font-semibold transition-colors flex items-center gap-1 cursor-pointer shrink-0"
                   >
                     <span>👤</span>
-                    <span>Lihat Profil</span>
+                    <span>${isEn ? 'View Profile' : 'Lihat Profil'}</span>
                   </button>
                 ` : ''}
               </div>
@@ -242,40 +267,36 @@ export function renderSocialHub(state) {
               <!-- Messages List (Scrollable) -->
               <div id="social-chat-messages" class="flex-1 overflow-y-auto custom-scrollbar py-4 space-y-3">
                 ${currentMessages.length > 0 ? currentMessages.map(msg => {
-                  const isSelf = msg.sender === (state.userProfile?.nama_lengkap || 'Anda') || msg.isSelf;
+                  const isSelf = msg.sender === (state.userProfile?.nama_lengkap || (isEn ? 'You' : 'Anda')) || msg.isSelf;
+                  const msgText = (isEn && seedMsgEn[msg.id]) ? seedMsgEn[msg.id] : msg.text;
                   return `
                     <div class="flex flex-col ${isSelf ? 'items-end' : 'items-start'}">
                       <div class="flex items-center gap-1.5 text-[10px] text-slate-400 mb-1 px-1">
                         <span class="font-bold ${isSelf ? 'text-amber-400' : 'text-slate-200'}">${msg.sender}</span>
                         ${msg.senderUid ? `<span class="font-mono text-slate-500">(${msg.senderUid})</span>` : ''}
                         <span>•</span>
-                        <span class="font-mono">${msg.time || 'Baru saja'}</span>
+                        <span class="font-mono">${msg.time || (isEn ? 'Just now' : 'Baru saja')}</span>
                       </div>
                       <div class="max-w-[85%] sm:max-w-[75%] px-3.5 py-2.5 rounded-xl text-xs leading-relaxed break-words ${
                         isSelf 
                           ? 'bg-gradient-to-r from-amber-500/20 to-amber-600/30 text-white border border-amber-500/30 rounded-tr-sm' 
                           : 'bg-white/[0.05] text-slate-200 border border-white/10 rounded-tl-sm'
                       }">
-                        ${msg.text}
+                        ${msgText}
                       </div>
                     </div>
                   `;
                 }).join('') : `
                   <div class="h-full flex flex-col items-center justify-center text-center text-slate-500 p-6 space-y-2">
                     <span class="text-3xl">💬</span>
-                    <p class="text-xs">Belum ada percakapan. Mulai kirimkan pesan pertama Anda!</p>
+                    <p class="text-xs">${isEn ? 'No messages yet. Start the conversation by sending your first message!' : 'Belum ada percakapan. Mulai kirimkan pesan pertama Anda!'}</p>
                   </div>
                 `}
               </div>
 
               <!-- Quick Discussion Starters -->
               <div class="py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0 border-t border-white/[0.06]">
-                ${[
-                  '👋 Halo semua rekan TKJ!',
-                  '⚡ Ada tips crimping kabel T568B?',
-                  '🎯 Siapa yang sudah capai akurasi 100%?',
-                  '📚 Ayo belajar modul materi bersama!'
-                ].map(chip => `
+                ${quickChips.map(chip => `
                   <button 
                     type="button" 
                     data-send-chip="${chip}"
@@ -291,7 +312,7 @@ export function renderSocialHub(state) {
                 <input 
                   type="text" 
                   id="input-social-chat-message" 
-                  placeholder="Ketik pesan obrolan..." 
+                  placeholder="${isEn ? 'Type a chat message...' : 'Ketik pesan obrolan...'}" 
                   required
                   autocomplete="off"
                   class="flex-1 px-3.5 py-2.5 rounded-lg bg-white/[0.05] border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition-colors"
@@ -301,7 +322,7 @@ export function renderSocialHub(state) {
                   id="btn-send-social-chat" 
                   class="py-2.5 px-4 rounded-lg bg-amber-400 hover:bg-amber-300 text-black text-xs font-bold transition-all shadow-sm flex items-center gap-1.5 cursor-pointer shrink-0"
                 >
-                  <span>Kirim</span>
+                  <span>${isEn ? 'Send' : 'Kirim'}</span>
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
                   </svg>

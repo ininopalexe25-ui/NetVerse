@@ -1,10 +1,12 @@
 import { generatePermanentUID, extractProfileMetadata, normalizeRole, getRoleBadgeInfo, resolveUserPassword } from '../utils/userProfiles.js';
+import { getLocalizedDevice } from '../utils/i18n.js';
 
 export function renderAdminDashboard(state) {
   const activeSubTab = state.adminSubTab || 'users'; // 'users' | 'analytics' | 'devices' | 'moderation'
   const searchQuery = (state.adminUserSearch || '').trim().toLowerCase();
   const roleFilter = state.adminRoleFilter || 'all'; // 'all' | 'siswa' | 'guru' | 'admin'
   const lang = state.lang || 'id';
+  const isEn = lang === 'en';
   const showAllPasswords = !!state.adminShowAllPasswords;
   const revealedMap = state.adminRevealedPasswords || {};
 
@@ -14,7 +16,7 @@ export function renderAdminDashboard(state) {
   const allUsers = (state.communityUsers || []).map(u => {
     const meta = extractProfileMetadata(u);
     const normRole = normalizeRole(u.role || meta.role || 'siswa');
-    const name = meta.nickname || u.nama_lengkap || 'Pengguna';
+    const name = meta.nickname || u.nama_lengkap || (isEn ? 'User' : 'Pengguna');
     const uid = u.uid || meta.uid || generatePermanentUID(name);
     const username = u.username || name.toLowerCase().replace(/[^a-z0-9]/g, '');
     const tagname = u.tagname || meta.tagname || 'NV001';
@@ -56,13 +58,36 @@ export function renderAdminDashboard(state) {
   const auditLogs = state.systemAuditLogs || [];
   const chatMessages = state.chatMessages || [];
   const leaderboardScores = state.scores || [];
-  const devices = state.devices || [];
+  const devices = (state.devices || []).map(d => getLocalizedDevice(d, lang));
+
+  const seedAuditEn = {
+    'aud-1': {
+      action: 'Multi-Role authorization (Student, Teacher, Admin) and credential privacy shield active.',
+      time: 'Just now'
+    },
+    'aud-2': {
+      actor: 'Dr. Budi Santoso, M.Kom. (Teacher)',
+      action: 'Published mandatory lab announcement for T568B UTP cable assembly.',
+      time: '10 mins ago'
+    },
+    'aud-3': {
+      actor: 'Shiina (Student)',
+      action: 'Completed T568B Crimping Master simulation with 100% accuracy.',
+      time: '25 mins ago'
+    }
+  };
+
+  const seedChatEn = {
+    'msg-seed-1': 'Hello everyone! Is anyone practicing T568B cable crimping right now?',
+    'msg-seed-2': 'Hi Shiina! Make sure Pin 3 (White-Green) and Pin 6 (Green) straddle the Blue pair.',
+    'msg-seed-3': 'Awesome tip! Achieved 100% accuracy in 21 seconds 🎯'
+  };
 
   const subTabs = [
-    { id: 'users', icon: '👥', label: 'Manajemen Pengguna & Role', badge: allUsers.length },
-    { id: 'analytics', icon: '📈', label: 'Analitik & Log Audit Sistem', badge: auditLogs.length },
-    { id: 'devices', icon: '🛠️', label: 'Katalog Perangkat 3D & Modul', badge: devices.length },
-    { id: 'moderation', icon: '🛡️', label: 'Moderasi Chat & Leaderboard', badge: chatMessages.length }
+    { id: 'users', icon: '👥', label: isEn ? 'User & Role Management' : 'Manajemen Pengguna & Role', badge: allUsers.length },
+    { id: 'analytics', icon: '📈', label: isEn ? 'System Analytics & Audit Logs' : 'Analitik & Log Audit Sistem', badge: auditLogs.length },
+    { id: 'devices', icon: '🛠️', label: isEn ? '3D Device Catalog & Modules' : 'Katalog Perangkat 3D & Modul', badge: devices.length },
+    { id: 'moderation', icon: '🛡️', label: isEn ? 'Chat & Leaderboard Moderation' : 'Moderasi Chat & Leaderboard', badge: chatMessages.length }
   ];
 
   return `
@@ -75,14 +100,16 @@ export function renderAdminDashboard(state) {
             <div class="space-y-1.5">
               <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-rose-500/15 border border-rose-500/35 text-rose-300 text-[11px] font-bold uppercase tracking-wider">
                 <span>🛡️</span>
-                <span>Pusat Kendali Administrator Sistem (Root Access)</span>
+                <span>${isEn ? 'System Administrator Control Center (Root Access)' : 'Pusat Kendali Administrator Sistem (Root Access)'}</span>
                 <span class="text-rose-400/80 font-mono">• ${adminUid}</span>
               </div>
               <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight">
-                Panel Administrator — ${adminName}
+                ${isEn ? `Administrator Panel — ${adminName}` : `Panel Administrator — ${adminName}`}
               </h1>
               <p class="text-xs text-slate-300 max-w-2xl leading-relaxed">
-                Kelola otorisasi akun pengguna (<strong class="text-amber-300">Siswa</strong>, <strong class="text-emerald-300">Guru</strong>, <strong class="text-rose-300">Admin</strong>), konfigurasi inventaris perangkat keras 3D, moderasi diskusi komunitas, serta pantau stabilitas infrastruktur cloud NetVerse.
+                ${isEn
+                  ? 'Manage user authorization (<strong class="text-amber-300">Student</strong>, <strong class="text-emerald-300">Teacher</strong>, <strong class="text-rose-300">Admin</strong>), inspect and reset account passwords, oversee the 3D hardware catalog, moderate community chats, and monitor NetVerse cloud infrastructure.'
+                  : 'Kelola otorisasi akun pengguna (<strong class="text-amber-300">Siswa</strong>, <strong class="text-emerald-300">Guru</strong>, <strong class="text-rose-300">Admin</strong>), konfigurasi inventaris perangkat keras 3D, moderasi diskusi komunitas, serta pantau stabilitas infrastruktur cloud NetVerse.'}
               </p>
             </div>
 
@@ -93,7 +120,7 @@ export function renderAdminDashboard(state) {
                 class="px-3.5 py-2.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-bold text-xs transition-all flex items-center gap-2 cursor-pointer"
               >
                 <span>👨‍🏫</span>
-                <span>Buka Panel Guru</span>
+                <span>${isEn ? 'Open Teacher Panel' : 'Buka Panel Guru'}</span>
               </button>
               <button
                 type="button"
@@ -101,7 +128,7 @@ export function renderAdminDashboard(state) {
                 class="px-3.5 py-2.5 rounded-lg bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs transition-all shadow-md flex items-center gap-2 cursor-pointer"
               >
                 <span>📥</span>
-                <span>Export Data User (CSV)</span>
+                <span>${isEn ? 'Export Users (CSV)' : 'Export Data User (CSV)'}</span>
               </button>
             </div>
           </div>
@@ -109,25 +136,25 @@ export function renderAdminDashboard(state) {
           <!-- 4 KPI System Metrics -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-5 pt-5 border-t border-white/[0.08]">
             <div class="p-3.5 rounded-xl bg-black/40 border border-white/[0.08]">
-              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Total Akun Terdaftar</div>
-              <div class="text-xl font-bold text-white font-mono mt-1">${allUsers.length} <span class="text-xs font-sans font-normal text-slate-400">User</span></div>
-              <div class="text-[10px] text-slate-400 mt-0.5">${countSiswa} Siswa · ${countGuru} Guru · ${countAdmin} Admin</div>
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">${isEn ? 'Total Registered Accounts' : 'Total Akun Terdaftar'}</div>
+              <div class="text-xl font-bold text-white font-mono mt-1">${allUsers.length} <span class="text-xs font-sans font-normal text-slate-400">${isEn ? 'Users' : 'User'}</span></div>
+              <div class="text-[10px] text-slate-400 mt-0.5">${isEn ? `${countSiswa} Students · ${countGuru} Teachers · ${countAdmin} Admins` : `${countSiswa} Siswa · ${countGuru} Guru · ${countAdmin} Admin`}</div>
             </div>
             <div class="p-3.5 rounded-xl bg-black/40 border border-white/[0.08]">
-              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Status Database 3NF</div>
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">${isEn ? '3NF Database Status' : 'Status Database 3NF'}</div>
               <div class="text-xl font-bold text-emerald-400 font-mono mt-1 flex items-center gap-1.5">
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span> ONLINE
               </div>
               <div class="text-[10px] text-slate-400 mt-0.5">Supabase PostgreSQL + RLS</div>
             </div>
             <div class="p-3.5 rounded-xl bg-black/40 border border-white/[0.08]">
-              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Objek 3D & Modul Lab</div>
-              <div class="text-xl font-bold text-amber-400 font-mono mt-1">${devices.length} Objektif · ${state.moduls?.length || 3} Modul</div>
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">${isEn ? '3D Objects & Lab Modules' : 'Objek 3D & Modul Lab'}</div>
+              <div class="text-xl font-bold text-amber-400 font-mono mt-1">${devices.length} ${isEn ? 'Models' : 'Objektif'} · ${state.moduls?.length || 3} ${isEn ? 'Modules' : 'Modul'}</div>
               <div class="text-[10px] text-slate-400 mt-0.5">WebGL PBR & Socratic Engine</div>
             </div>
             <div class="p-3.5 rounded-xl bg-black/40 border border-white/[0.08]">
-              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Trafik Komunitas & Skor</div>
-              <div class="text-xl font-bold text-sky-400 font-mono mt-1">${chatMessages.length} Chat · ${leaderboardScores.length} Skor</div>
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">${isEn ? 'Community & Score Traffic' : 'Trafik Komunitas & Skor'}</div>
+              <div class="text-xl font-bold text-sky-400 font-mono mt-1">${chatMessages.length} ${isEn ? 'Chats' : 'Chat'} · ${leaderboardScores.length} ${isEn ? 'Scores' : 'Skor'}</div>
               <div class="text-[10px] text-slate-400 mt-0.5">Realtime WebSocket Active</div>
             </div>
           </div>
@@ -175,34 +202,34 @@ export function renderAdminDashboard(state) {
             <div class="bezel-core p-5 space-y-3.5">
               <div class="flex items-center justify-between">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-rose-300 flex items-center gap-2">
-                  <span>➕</span> Registrasi Akun Baru oleh Administrator (Siswa / Guru / Admin)
+                  <span>➕</span> ${isEn ? 'Register New Account as Administrator (Student / Teacher / Admin)' : 'Registrasi Akun Baru oleh Administrator (Siswa / Guru / Admin)'}
                 </h3>
-                <span class="text-[10px] font-mono text-slate-400">Otomatis menghasilkan UID Permanen</span>
+                <span class="text-[10px] font-mono text-slate-400">${isEn ? 'Auto-generates Permanent UID' : 'Otomatis menghasilkan UID Permanen'}</span>
               </div>
 
               <form id="form-admin-add-user" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
                 <div>
-                  <label class="block text-[10px] font-semibold text-slate-400 mb-1">Nickname / Nama Lengkap</label>
+                  <label class="block text-[10px] font-semibold text-slate-400 mb-1">${isEn ? 'Nickname / Full Name' : 'Nickname / Nama Lengkap'}</label>
                   <input
                     type="text"
                     id="admin-new-nickname"
-                    placeholder="cth. Pak Hendra, Siti"
+                    placeholder="${isEn ? 'e.g., Mr. Hendra, Siti' : 'cth. Pak Hendra, Siti'}"
                     required
                     class="w-full px-3 py-2 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-rose-400"
                   />
                 </div>
                 <div>
-                  <label class="block text-[10px] font-semibold text-slate-400 mb-1">Username Login</label>
+                  <label class="block text-[10px] font-semibold text-slate-400 mb-1">${isEn ? 'Login Username' : 'Username Login'}</label>
                   <input
                     type="text"
                     id="admin-new-username"
-                    placeholder="cth. hendra_tkj"
+                    placeholder="${isEn ? 'e.g., hendra_net' : 'cth. hendra_tkj'}"
                     required
                     class="w-full px-3 py-2 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-white font-mono focus:outline-none focus:border-rose-400"
                   />
                 </div>
                 <div>
-                  <label class="block text-[10px] font-semibold text-slate-400 mb-1">Tagname (5 Digit)</label>
+                  <label class="block text-[10px] font-semibold text-slate-400 mb-1">${isEn ? 'Tagname (5 Chars)' : 'Tagname (5 Digit)'}</label>
                   <input
                     type="text"
                     id="admin-new-tagname"
@@ -214,11 +241,11 @@ export function renderAdminDashboard(state) {
                   />
                 </div>
                 <div>
-                  <label class="block text-[10px] font-semibold text-slate-400 mb-1">Password Login</label>
+                  <label class="block text-[10px] font-semibold text-slate-400 mb-1">${isEn ? 'Login Password' : 'Password Login'}</label>
                   <input
                     type="text"
                     id="admin-new-password"
-                    placeholder="Min. 6 karakter"
+                    placeholder="${isEn ? 'Min. 6 chars' : 'Min. 6 karakter'}"
                     value="netverse123"
                     minlength="6"
                     required
@@ -226,14 +253,14 @@ export function renderAdminDashboard(state) {
                   />
                 </div>
                 <div>
-                  <label class="block text-[10px] font-semibold text-slate-400 mb-1">Pilih Role Akun</label>
+                  <label class="block text-[10px] font-semibold text-slate-400 mb-1">${isEn ? 'Account Role' : 'Pilih Role Akun'}</label>
                   <select
                     id="admin-new-role"
                     class="w-full px-3 py-2 rounded-lg bg-[#0d111a] border border-white/15 text-xs text-white focus:outline-none focus:border-rose-400"
                   >
-                    <option value="siswa">🎓 Siswa (Murid)</option>
-                    <option value="guru">👨‍🏫 Guru (Dosen Pengampu)</option>
-                    <option value="admin">🛡️ Admin (Administrator)</option>
+                    <option value="siswa">${isEn ? '🎓 Student' : '🎓 Siswa (Murid)'}</option>
+                    <option value="guru">${isEn ? '👨‍🏫 Teacher (Instructor)' : '👨‍🏫 Guru (Dosen Pengampu)'}</option>
+                    <option value="admin">${isEn ? '🛡️ Admin (Administrator)' : '🛡️ Admin (Administrator)'}</option>
                   </select>
                 </div>
                 <div class="flex items-end">
@@ -242,7 +269,7 @@ export function renderAdminDashboard(state) {
                     id="btn-admin-create-user"
                     class="w-full py-2 px-3 rounded-lg bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs transition-colors cursor-pointer"
                   >
-                    + Tambah Akun
+                    ${isEn ? '+ Add Account' : '+ Tambah Akun'}
                   </button>
                 </div>
               </form>
@@ -254,7 +281,7 @@ export function renderAdminDashboard(state) {
               <div class="bezel-core p-5 space-y-3.5 bg-amber-950/15">
                 <div class="flex items-center justify-between">
                   <div>
-                    <span class="text-[10px] font-mono uppercase tracking-wider text-amber-400 font-bold">🔑 Inspeksi & Reset Password Pengguna (Root Admin)</span>
+                    <span class="text-[10px] font-mono uppercase tracking-wider text-amber-400 font-bold">${isEn ? '🔑 User Password Inspection & Reset (Root Admin)' : '🔑 Inspeksi & Reset Password Pengguna (Root Admin)'}</span>
                     <h3 class="text-sm font-bold text-white mt-0.5">
                       ${editingPasswordUser.name}
                       <span class="text-xs font-mono text-amber-300 ml-1.5">(@${editingPasswordUser.username} #${editingPasswordUser.tagname} • ${editingPasswordUser.uid})</span>
@@ -265,20 +292,20 @@ export function renderAdminDashboard(state) {
                     id="btn-cancel-admin-edit-pass"
                     class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs text-slate-300 cursor-pointer"
                   >
-                    Batal ✕
+                    ${isEn ? 'Cancel ✕' : 'Batal ✕'}
                   </button>
                 </div>
 
                 <form id="form-admin-save-password" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
                   <input type="hidden" id="admin-edit-pass-uid" value="${editingPasswordUser.uid}" />
                   <div>
-                    <label class="block text-[10px] font-semibold text-slate-400 mb-1">Password Saat Ini</label>
+                    <label class="block text-[10px] font-semibold text-slate-400 mb-1">${isEn ? 'Current Password' : 'Password Saat Ini'}</label>
                     <div class="px-3 py-2 rounded-lg bg-black/50 border border-white/10 text-xs font-mono text-emerald-300 font-bold">
                       ${editingPasswordUser.password}
                     </div>
                   </div>
                   <div>
-                    <label class="block text-[10px] font-semibold text-slate-400 mb-1">Password Baru (Min. 6 Karakter)</label>
+                    <label class="block text-[10px] font-semibold text-slate-400 mb-1">${isEn ? 'New Password (Min. 6 Characters)' : 'Password Baru (Min. 6 Karakter)'}</label>
                     <input
                       type="text"
                       id="admin-edit-pass-input"
@@ -293,7 +320,7 @@ export function renderAdminDashboard(state) {
                       type="submit"
                       class="w-full py-2 px-4 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition-colors cursor-pointer"
                     >
-                      💾 Simpan Password Baru
+                      ${isEn ? '💾 Save New Password' : '💾 Simpan Password Baru'}
                     </button>
                   </div>
                 </form>
@@ -310,7 +337,7 @@ export function renderAdminDashboard(state) {
                     type="text"
                     id="input-admin-search-user"
                     value="${state.adminUserSearch || ''}"
-                    placeholder="Cari nama, username, atau UID guru/murid..."
+                    placeholder="${isEn ? 'Search teacher/student name, username, or UID...' : 'Cari nama, username, atau UID guru/murid...'}"
                     class="w-full pl-9 pr-4 py-2 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-400"
                   />
                   <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔍</span>
@@ -327,13 +354,15 @@ export function renderAdminDashboard(state) {
                     }"
                   >
                     <span>${showAllPasswords ? '🙈' : '👁️'}</span>
-                    <span>${showAllPasswords ? 'Sembunyikan Semua Password' : 'Cek Semua Password (Guru & Murid)'}</span>
+                    <span>${showAllPasswords
+                      ? (isEn ? 'Hide All Passwords' : 'Sembunyikan Semua Password')
+                      : (isEn ? 'Inspect All Passwords (Teachers & Students)' : 'Cek Semua Password (Guru & Murid)')}</span>
                   </button>
 
                   ${[
-                    { id: 'all', label: `Semua (${allUsers.length})` },
-                    { id: 'siswa', label: `🎓 Murid/Siswa (${countSiswa})` },
-                    { id: 'guru', label: `👨‍🏫 Guru (${countGuru})` },
+                    { id: 'all', label: isEn ? `All (${allUsers.length})` : `Semua (${allUsers.length})` },
+                    { id: 'siswa', label: isEn ? `🎓 Students (${countSiswa})` : `🎓 Murid/Siswa (${countSiswa})` },
+                    { id: 'guru', label: isEn ? `👨‍🏫 Teachers (${countGuru})` : `👨‍🏫 Guru (${countGuru})` },
                     { id: 'admin', label: `🛡️ Admin (${countAdmin})` }
                   ].map(rf => `
                     <button
@@ -355,13 +384,13 @@ export function renderAdminDashboard(state) {
                 <table class="w-full text-left border-collapse min-w-[900px]">
                   <thead>
                     <tr class="border-b border-white/10 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                      <th class="py-3 px-3">Pengguna & UID</th>
+                      <th class="py-3 px-3">${isEn ? 'User & UID' : 'Pengguna & UID'}</th>
                       <th class="py-3 px-3">Username & Tagname</th>
-                      <th class="py-3 px-3">Password (Guru & Murid)</th>
-                      <th class="py-3 px-3">Role Saat Ini</th>
-                      <th class="py-3 px-3">Ubah Role Akses</th>
+                      <th class="py-3 px-3">${isEn ? 'Password (Teachers & Students)' : 'Password (Guru & Murid)'}</th>
+                      <th class="py-3 px-3">${isEn ? 'Current Role' : 'Role Saat Ini'}</th>
+                      <th class="py-3 px-3">${isEn ? 'Change Access Role' : 'Ubah Role Akses'}</th>
                       <th class="py-3 px-3">Level & XP</th>
-                      <th class="py-3 px-3 text-right">Manajemen Akun</th>
+                      <th class="py-3 px-3 text-right">${isEn ? 'Account Actions' : 'Manajemen Akun'}</th>
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-white/[0.06] text-xs">
@@ -399,17 +428,17 @@ export function renderAdminDashboard(state) {
                                 type="button"
                                 data-admin-toggle-pass="${u.uid}"
                                 class="px-2 py-1 rounded bg-white/[0.06] hover:bg-white/15 border border-white/10 text-[10px] font-semibold text-slate-200 cursor-pointer"
-                                title="${isPassVisible ? 'Sembunyikan Password' : 'Cek Password'}"
+                                title="${isPassVisible ? (isEn ? 'Hide Password' : 'Sembunyikan Password') : (isEn ? 'Inspect Password' : 'Cek Password')}"
                               >
-                                ${isPassVisible ? '🙈 Tutup' : '👁️ Cek'}
+                                ${isPassVisible ? (isEn ? '🙈 Hide' : '🙈 Tutup') : (isEn ? '👁️ Check' : '👁️ Cek')}
                               </button>
                               <button
                                 type="button"
                                 data-admin-edit-pass="${u.uid}"
                                 class="px-2 py-1 rounded bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/30 text-[10px] font-semibold text-amber-300 cursor-pointer"
-                                title="Ubah / Reset Password"
+                                title="${isEn ? 'Edit / Reset Password' : 'Ubah / Reset Password'}"
                               >
-                                ✏️ Ubah
+                                ${isEn ? '✏️ Edit' : '✏️ Ubah'}
                               </button>
                             </div>
                           </td>
@@ -424,8 +453,8 @@ export function renderAdminDashboard(state) {
                               data-admin-change-role="${u.uid}"
                               class="px-2.5 py-1 rounded-md bg-[#0d111a] border border-white/15 text-xs text-white cursor-pointer focus:outline-none focus:border-rose-400"
                             >
-                              <option value="siswa" ${u.role === 'siswa' ? 'selected' : ''}>🎓 Siswa</option>
-                              <option value="guru" ${u.role === 'guru' ? 'selected' : ''}>👨‍🏫 Guru</option>
+                              <option value="siswa" ${u.role === 'siswa' ? 'selected' : ''}>${isEn ? '🎓 Student' : '🎓 Siswa'}</option>
+                              <option value="guru" ${u.role === 'guru' ? 'selected' : ''}>${isEn ? '👨‍🏫 Teacher' : '👨‍🏫 Guru'}</option>
                               <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>🛡️ Admin</option>
                             </select>
                           </td>
@@ -438,7 +467,7 @@ export function renderAdminDashboard(state) {
                               type="button"
                               data-admin-boost-xp="${u.uid}"
                               class="px-2 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold cursor-pointer"
-                              title="Tambah +250 XP"
+                              title="${isEn ? 'Add +250 XP' : 'Tambah +250 XP'}"
                             >
                               +250 XP
                             </button>
@@ -446,7 +475,7 @@ export function renderAdminDashboard(state) {
                               type="button"
                               data-admin-reset-xp="${u.uid}"
                               class="px-2 py-1 rounded bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-[10px] font-semibold cursor-pointer"
-                              title="Reset XP ke 0"
+                              title="${isEn ? 'Reset XP to 0' : 'Reset XP ke 0'}"
                             >
                               Reset XP
                             </button>
@@ -454,9 +483,9 @@ export function renderAdminDashboard(state) {
                               type="button"
                               data-admin-delete-user="${u.uid}"
                               class="px-2 py-1 rounded bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-[10px] font-semibold cursor-pointer"
-                              title="Hapus Akun"
+                              title="${isEn ? 'Delete Account' : 'Hapus Akun'}"
                             >
-                              Hapus
+                              ${isEn ? 'Delete' : 'Hapus'}
                             </button>
                           </td>
                         </tr>
@@ -478,7 +507,7 @@ export function renderAdminDashboard(state) {
             <div class="bezel-shell">
               <div class="bezel-core p-5 space-y-3.5">
                 <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                  <span>🖧</span> Status Infrastruktur & Layanan Sistem
+                  <span>🖧</span> ${isEn ? 'Infrastructure & Service Health Status' : 'Status Infrastruktur & Layanan Sistem'}
                 </h3>
                 <div class="space-y-2.5 text-xs">
                   ${[
@@ -503,23 +532,26 @@ export function renderAdminDashboard(state) {
               <div class="bezel-core p-5 space-y-3.5">
                 <div class="flex items-center justify-between">
                   <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                    <span>📋</span> System Audit Logs (Rekam Jejak Aktivitas)
+                    <span>📋</span> ${isEn ? 'System Audit Logs (Activity Trail)' : 'System Audit Logs (Rekam Jejak Aktivitas)'}
                   </h3>
                   <span class="text-[10px] font-mono text-rose-300">Live Security Log</span>
                 </div>
                 <div class="space-y-2 max-h-96 overflow-y-auto custom-scrollbar">
-                  ${auditLogs.map(log => `
+                  ${auditLogs.map(log => {
+                    const enOver = isEn ? seedAuditEn[log.id] : null;
+                    return `
                     <div class="p-3 rounded-lg bg-black/40 border border-white/[0.08] flex items-start justify-between gap-3 text-xs">
                       <div class="space-y-0.5">
                         <div class="flex items-center gap-2">
                           <span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-mono text-[10px] font-bold">${log.type}</span>
-                          <span class="font-bold text-white">${log.actor}</span>
+                          <span class="font-bold text-white">${enOver?.actor || log.actor}</span>
                         </div>
-                        <p class="text-slate-300 text-[11px]">${log.action}</p>
+                        <p class="text-slate-300 text-[11px]">${enOver?.action || log.action}</p>
                       </div>
-                      <span class="text-[10px] font-mono text-slate-500 shrink-0">${log.time}</span>
+                      <span class="text-[10px] font-mono text-slate-500 shrink-0">${enOver?.time || log.time}</span>
                     </div>
-                  `).join('')}
+                  `;
+                  }).join('')}
                 </div>
               </div>
             </div>
@@ -533,32 +565,32 @@ export function renderAdminDashboard(state) {
           <div class="bezel-core p-5 space-y-4">
             <div class="flex items-center justify-between border-b border-white/10 pb-3">
               <div>
-                <h3 class="text-sm font-bold text-white">Manajemen Katalog Perangkat Keras 3D Virtual Lab</h3>
-                <p class="text-xs text-slate-400">Daftar model perangkat jaringan 3D interaktif yang tersedia di Workbench Siswa.</p>
+                <h3 class="text-sm font-bold text-white">${isEn ? '3D Virtual Lab Hardware Catalog Management' : 'Manajemen Katalog Perangkat Keras 3D Virtual Lab'}</h3>
+                <p class="text-xs text-slate-400">${isEn ? 'List of interactive 3D networking hardware models deployed in the Student Workbench.' : 'Daftar model perangkat jaringan 3D interaktif yang tersedia di Workbench Siswa.'}</p>
               </div>
-              <span class="px-2.5 py-1 rounded bg-amber-400/15 text-amber-300 font-mono text-xs font-bold">${devices.length} Perangkat Aktif</span>
+              <span class="px-2.5 py-1 rounded bg-amber-400/15 text-amber-300 font-mono text-xs font-bold">${devices.length} ${isEn ? 'Active Devices' : 'Perangkat Aktif'}</span>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
-              ${devices.map((dev, idx) => `
+              ${devices.map(dev => `
                 <div class="p-4 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col justify-between space-y-3">
                   <div class="space-y-1.5">
                     <div class="flex items-center justify-between">
                       <span class="px-2 py-0.5 rounded bg-white/[0.06] text-amber-400 font-mono text-[10px] font-bold uppercase">${dev.kode}</span>
-                      <span class="text-[10px] text-slate-400 font-mono">${dev.hotspots?.length || 0} Hotspot 3D</span>
+                      <span class="text-[10px] text-slate-400 font-mono">${dev.hotspots?.length || 0} ${isEn ? '3D Hotspots' : 'Hotspot 3D'}</span>
                     </div>
                     <h4 class="text-sm font-bold text-white">${dev.nama}</h4>
                     <p class="text-xs text-slate-400 leading-relaxed">${dev.deskripsi}</p>
                   </div>
                   <div class="pt-2 border-t border-white/[0.06] flex items-center justify-between">
-                    <span class="text-[10px] font-mono text-emerald-400">Status: Aktif</span>
+                    <span class="text-[10px] font-mono text-emerald-400">${isEn ? 'Status: Active' : 'Status: Aktif'}</span>
                     <button
                       type="button"
                       data-nav="workbench"
                       data-device-code="${dev.kode}"
                       class="px-2.5 py-1 rounded bg-white/[0.08] hover:bg-white/15 text-white text-[11px] font-semibold cursor-pointer"
                     >
-                      Inspeksi 3D →
+                      ${isEn ? 'Inspect 3D →' : 'Inspeksi 3D →'}
                     </button>
                   </div>
                 </div>
@@ -578,14 +610,14 @@ export function renderAdminDashboard(state) {
               <div class="bezel-core p-5 space-y-3.5">
                 <div class="flex items-center justify-between border-b border-white/10 pb-3">
                   <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                    <span>💬</span> Moderasi Pesan Diskusi Komunitas (${chatMessages.length})
+                    <span>💬</span> ${isEn ? `Community Chat Moderation (${chatMessages.length})` : `Moderasi Pesan Diskusi Komunitas (${chatMessages.length})`}
                   </h3>
                   <button
                     type="button"
                     data-nav="social"
                     class="text-xs text-amber-400 hover:underline cursor-pointer"
                   >
-                    Buka Social Hub →
+                    ${isEn ? 'Open Social Hub →' : 'Buka Social Hub →'}
                   </button>
                 </div>
 
@@ -598,14 +630,14 @@ export function renderAdminDashboard(state) {
                           <span class="font-mono text-slate-500 text-[10px]">${msg.senderUid || ''}</span>
                           <span class="text-slate-500 text-[10px]">• ${msg.time || ''}</span>
                         </div>
-                        <p class="text-xs text-slate-200 break-words">${msg.text}</p>
+                        <p class="text-xs text-slate-200 break-words">${(isEn && seedChatEn[msg.id]) ? seedChatEn[msg.id] : msg.text}</p>
                       </div>
                       <button
                         type="button"
                         data-admin-delete-chat="${msg.id}"
                         class="px-2 py-1 rounded bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-[10px] font-semibold shrink-0 cursor-pointer"
                       >
-                        Hapus
+                        ${isEn ? 'Delete' : 'Hapus'}
                       </button>
                     </div>
                   `).join('')}
@@ -620,14 +652,14 @@ export function renderAdminDashboard(state) {
               <div class="bezel-core p-5 space-y-3.5">
                 <div class="flex items-center justify-between border-b border-white/10 pb-3">
                   <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                    <span>🏆</span> Moderasi Skor Papan Peringkat (${leaderboardScores.length})
+                    <span>🏆</span> ${isEn ? `Leaderboard Score Moderation (${leaderboardScores.length})` : `Moderasi Skor Papan Peringkat (${leaderboardScores.length})`}
                   </h3>
                   <button
                     type="button"
                     data-nav="leaderboard"
                     class="text-xs text-amber-400 hover:underline cursor-pointer"
                   >
-                    Buka Leaderboard →
+                    ${isEn ? 'Open Leaderboard →' : 'Buka Leaderboard →'}
                   </button>
                 </div>
 
@@ -636,11 +668,11 @@ export function renderAdminDashboard(state) {
                     <div class="p-3 rounded-lg bg-white/[0.03] border border-white/10 flex items-center justify-between gap-3">
                       <div>
                         <div class="text-xs font-bold text-white">
-                          #${idx + 1} ${sc.player_name || 'Siswa'}
+                          #${idx + 1} ${sc.player_name || (isEn ? 'Student' : 'Siswa')}
                           <span class="ml-1.5 px-1.5 py-0.5 rounded bg-white/[0.06] font-mono text-[10px] text-amber-300">${sc.standar_kabel || sc.standard || 'T568B'}</span>
                         </div>
                         <div class="text-[11px] font-mono text-slate-400 mt-0.5">
-                          Akurasi: ${sc.akurasi_persen !== undefined ? sc.akurasi_persen : sc.accuracy}% · Waktu: ${sc.waktu_detik !== undefined ? sc.waktu_detik : sc.time}s · ${sc.total_xp || sc.xp_didapat || 150} XP
+                          ${isEn ? 'Accuracy' : 'Akurasi'}: ${sc.akurasi_persen !== undefined ? sc.akurasi_persen : sc.accuracy}% · ${isEn ? 'Time' : 'Waktu'}: ${sc.waktu_detik !== undefined ? sc.waktu_detik : sc.time}s · ${sc.total_xp || sc.xp_didapat || 150} XP
                         </div>
                       </div>
                       <button
@@ -648,7 +680,7 @@ export function renderAdminDashboard(state) {
                         data-admin-delete-score="${idx}"
                         class="px-2 py-1 rounded bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-[10px] font-semibold shrink-0 cursor-pointer"
                       >
-                        Hapus Skor
+                        ${isEn ? 'Remove Score' : 'Hapus Skor'}
                       </button>
                     </div>
                   `).join('')}

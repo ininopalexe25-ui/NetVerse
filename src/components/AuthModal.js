@@ -19,6 +19,7 @@ export function renderAuthModal(state) {
   if (!state.authModalOpen) return '';
 
   const lang = state.lang || 'id';
+  const isEn = lang === 'en';
   const isProfileMode = state.authMode === 'profile' && state.session;
   const isRegisterMode = state.authMode === 'register';
 
@@ -31,7 +32,7 @@ export function renderAuthModal(state) {
 
   // Metadata extraction (Nickname, UID, Tagname, Role)
   const meta = extractProfileMetadata(state.userProfile || {});
-  const userNickname = meta.nickname || state.userProfile?.nama_lengkap || 'Mahasiswa';
+  const userNickname = meta.nickname || state.userProfile?.nama_lengkap || (isEn ? 'Student' : 'Mahasiswa');
   const userUid = meta.uid;
   const userTagname = state.userProfile?.tagname || meta.tagname || 'NV001';
   const currentRole = normalizeRole(state.userProfile?.role || meta.role || 'siswa');
@@ -39,6 +40,11 @@ export function renderAuthModal(state) {
 
   // Selected Role in Login / Register form ('siswa' | 'guru' | 'admin')
   const selectedAuthRole = normalizeRole(state.selectedAuthRole || 'siswa');
+  const selectedRoleLabel = selectedAuthRole === 'admin'
+    ? 'ADMIN'
+    : selectedAuthRole === 'guru'
+    ? (isEn ? 'TEACHER' : 'GURU')
+    : (isEn ? 'STUDENT' : 'SISWA');
 
   // Generated candidate UID for new registration
   const candidateRegisterUid = state.candidateRegisterUid || generatePermanentUID();
@@ -59,11 +65,17 @@ export function renderAuthModal(state) {
 
   const guestLabel = t('authModal.continueGuest', lang);
 
-  const roleOptions = [
-    { id: 'siswa', icon: '🎓', label: 'Siswa', desc: 'Lab, Materi & Kuis' },
-    { id: 'guru', icon: '👨‍🏫', label: 'Guru', desc: 'Nilai, Modul & Soal' },
-    { id: 'admin', icon: '🛡️', label: 'Admin', desc: 'User & Sistem' }
-  ];
+  const roleOptions = isEn
+    ? [
+        { id: 'siswa', icon: '🎓', label: 'Student', desc: 'Lab, Theory & Quiz' },
+        { id: 'guru', icon: '👨‍🏫', label: 'Teacher', desc: 'Grades, Modules & Quiz' },
+        { id: 'admin', icon: '🛡️', label: 'Admin', desc: 'Users & System' }
+      ]
+    : [
+        { id: 'siswa', icon: '🎓', label: 'Siswa', desc: 'Lab, Materi & Kuis' },
+        { id: 'guru', icon: '👨‍🏫', label: 'Guru', desc: 'Nilai, Modul & Soal' },
+        { id: 'admin', icon: '🛡️', label: 'Admin', desc: 'User & Sistem' }
+      ];
 
   return `
     <div id="auth-modal-backdrop" class="fixed inset-0 z-50 flex items-center justify-center p-4 ${isProfileMode ? 'bg-black/80 backdrop-blur-md' : 'bg-[#06070c]/95 backdrop-blur-xl'} transition-opacity overflow-y-auto">
@@ -109,7 +121,7 @@ export function renderAuthModal(state) {
                 <!-- Role Workspace Quick Launch -->
                 <div class="p-3 rounded-xl bg-white/[0.03] border border-white/[0.08] space-y-2">
                   <div class="flex items-center justify-between">
-                    <span class="text-[11px] font-bold text-slate-200">Akses Panel Khusus</span>
+                    <span class="text-[11px] font-bold text-slate-200">${isEn ? 'Role Panel Access' : 'Akses Panel Khusus'}</span>
                     <span class="text-[10px] font-mono text-amber-400">${roleBadge.fullLabel}</span>
                   </div>
                   <div class="flex gap-2">
@@ -119,7 +131,7 @@ export function renderAuthModal(state) {
                       class="flex-1 py-2 px-3 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                     >
                       <span>👨‍🏫</span>
-                      <span>Buka Panel Guru</span>
+                      <span>${isEn ? 'Open Teacher Panel' : 'Buka Panel Guru'}</span>
                     </button>
                     ${currentRole === 'admin' ? `
                       <button
@@ -128,7 +140,7 @@ export function renderAuthModal(state) {
                         class="flex-1 py-2 px-3 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-xs font-bold transition-colors cursor-pointer flex items-center justify-center gap-1.5"
                       >
                         <span>🛡️</span>
-                        <span>Buka Panel Admin</span>
+                        <span>${isEn ? 'Open Admin Panel' : 'Buka Panel Admin'}</span>
                       </button>
                     ` : ''}
                   </div>
@@ -139,9 +151,9 @@ export function renderAuthModal(state) {
               <div class="p-3 rounded-xl bg-blue-500/[0.06] border border-blue-500/20 space-y-2">
                 <div class="flex items-center justify-between">
                   <span class="text-xs font-bold text-blue-300 flex items-center gap-1.5">
-                    <span>🔒</span> Kredensial Login Privat (Hanya Anda)
+                    <span>🔒</span> ${isEn ? 'Private Login Credentials (Only You)' : 'Kredensial Login Privat (Hanya Anda)'}
                   </span>
-                  <span class="text-[9px] font-mono text-blue-400/80">Disembunyikan Publik</span>
+                  <span class="text-[9px] font-mono text-blue-400/80">${isEn ? 'Hidden from Public' : 'Disembunyikan Publik'}</span>
                 </div>
                 <div class="grid grid-cols-2 gap-2 text-xs font-mono pt-0.5">
                   <div class="p-2 rounded-lg bg-black/40 border border-white/10">
@@ -149,7 +161,7 @@ export function renderAuthModal(state) {
                     <div class="font-bold text-white mt-0.5 truncate">@${state.userProfile?.username || 'user'}</div>
                   </div>
                   <div class="p-2 rounded-lg bg-black/40 border border-white/10">
-                    <div class="text-[10px] text-slate-400 font-sans">Tagname (5 Digit)</div>
+                    <div class="text-[10px] text-slate-400 font-sans">${isEn ? 'Tagname (5 Digits)' : 'Tagname (5 Digit)'}</div>
                     <div class="font-bold text-amber-400 mt-0.5 tracking-wider">#${userTagname}</div>
                   </div>
                 </div>
@@ -196,7 +208,7 @@ export function renderAuthModal(state) {
               <form id="form-update-profile" class="space-y-2.5 pt-1">
                 <div>
                   <label class="block text-xs font-semibold text-slate-300 mb-1">
-                    Nickname (Nama Panggilan Publik)
+                    ${isEn ? 'Nickname (Public Display Name)' : 'Nickname (Nama Panggilan Publik)'}
                   </label>
                   <input 
                     type="text" 
@@ -206,7 +218,7 @@ export function renderAuthModal(state) {
                     class="w-full px-3 py-2 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition-colors"
                   />
                   <p class="text-[10px] text-slate-500 mt-0.5">
-                    Nama ini dapat dilihat oleh semua pengguna pada Leaderboard dan Chat.
+                    ${isEn ? 'This name is visible to all users on the Leaderboard and Chat.' : 'Nama ini dapat dilihat oleh semua pengguna pada Leaderboard dan Chat.'}
                   </p>
                 </div>
 
@@ -246,10 +258,14 @@ export function renderAuthModal(state) {
                   ${renderNetVerseLogo({ size: 34, className: 'w-8 h-8 rounded-lg shadow-lg' })}
                 </div>
                 <h3 class="text-base font-bold text-white tracking-tight">
-                  ${isRegisterMode ? 'Daftar Akun NetVerse' : 'Masuk ke NetVerse'}
+                  ${isRegisterMode
+                    ? (isEn ? 'Create NetVerse Account' : 'Daftar Akun NetVerse')
+                    : (isEn ? 'Sign In to NetVerse' : 'Masuk ke NetVerse')}
                 </h3>
                 <p class="text-[11px] text-slate-400 mt-0.5">
-                  Pilih peran akses <strong class="text-amber-300">Siswa</strong>, <strong class="text-emerald-300">Guru</strong>, atau <strong class="text-rose-300">Admin</strong>
+                  ${isEn
+                    ? 'Select your access role: <strong class="text-amber-300">Student</strong>, <strong class="text-emerald-300">Teacher</strong>, or <strong class="text-rose-300">Admin</strong>'
+                    : 'Pilih peran akses <strong class="text-amber-300">Siswa</strong>, <strong class="text-emerald-300">Guru</strong>, atau <strong class="text-rose-300">Admin</strong>'}
                 </p>
               </div>
 
@@ -317,9 +333,9 @@ export function renderAuthModal(state) {
               <div>
                 <div class="flex items-center justify-between mb-1.5">
                   <label class="block text-xs font-semibold text-slate-300">
-                    Pilih Role Akun
+                    ${isEn ? 'Select Account Role' : 'Pilih Role Akun'}
                   </label>
-                  <span class="text-[10px] font-mono text-amber-400">Siswa / Guru / Admin</span>
+                  <span class="text-[10px] font-mono text-amber-400">${isEn ? 'Student / Teacher / Admin' : 'Siswa / Guru / Admin'}</span>
                 </div>
                 <div class="grid grid-cols-3 gap-2">
                   ${roleOptions.map(role => {
@@ -356,12 +372,16 @@ export function renderAuthModal(state) {
                   <!-- REGISTER: Nickname (Public) -->
                   <div>
                     <label class="block text-xs font-semibold text-slate-300 mb-1">
-                      Nickname (${selectedAuthRole === 'guru' ? 'Nama Guru / Dosen' : selectedAuthRole === 'admin' ? 'Nama Administrator' : 'Nama Panggilan Umum'})
+                      ${isEn
+                        ? `Nickname (${selectedAuthRole === 'guru' ? 'Teacher / Lecturer Name' : selectedAuthRole === 'admin' ? 'Administrator Name' : 'Public Display Name'})`
+                        : `Nickname (${selectedAuthRole === 'guru' ? 'Nama Guru / Dosen' : selectedAuthRole === 'admin' ? 'Nama Administrator' : 'Nama Panggilan Umum'})`}
                     </label>
                     <input 
                       type="text" 
                       id="auth-nama-lengkap" 
-                      placeholder="${selectedAuthRole === 'guru' ? 'cth. Pak Budi, Bu Sari' : selectedAuthRole === 'admin' ? 'cth. Admin Utama' : 'cth. Shiina, CyberAce, Farras'}" 
+                      placeholder="${isEn
+                        ? (selectedAuthRole === 'guru' ? 'e.g. Dr. Budi, Ms. Sari' : selectedAuthRole === 'admin' ? 'e.g. Main Admin' : 'e.g. Shiina, CyberAce, Farras')
+                        : (selectedAuthRole === 'guru' ? 'cth. Pak Budi, Bu Sari' : selectedAuthRole === 'admin' ? 'cth. Admin Utama' : 'cth. Shiina, CyberAce, Farras')}" 
                       required 
                       class="w-full px-3 py-2 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition-colors"
                     />
@@ -370,23 +390,23 @@ export function renderAuthModal(state) {
                   <!-- REGISTER: Auto-generated Permanent UID -->
                   <div class="p-2 rounded-lg bg-white/[0.02] border border-white/[0.08] flex items-center justify-between">
                     <div>
-                      <div class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">UID Permanen (Sistem)</div>
+                      <div class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">${isEn ? 'Permanent UID (System)' : 'UID Permanen (Sistem)'}</div>
                       <div class="text-xs font-mono font-bold text-amber-400 mt-0.5">${candidateRegisterUid}</div>
                     </div>
                     <input type="hidden" id="auth-uid" value="${candidateRegisterUid}" />
-                    <span class="text-[10px] text-slate-500 font-mono">Role: ${selectedAuthRole.toUpperCase()}</span>
+                    <span class="text-[10px] text-slate-500 font-mono">Role: ${selectedRoleLabel}</span>
                   </div>
                 ` : ''}
 
                 <!-- Username (Private Login Field) -->
                 <div>
                   <label class="block text-xs font-semibold text-slate-300 mb-1">
-                    Username ${isRegisterMode ? '<span class="text-slate-500 text-[10px]">(Privat - Tidak Dipublikasikan)</span>' : ''}
+                    Username ${isRegisterMode ? `<span class="text-slate-500 text-[10px]">${isEn ? '(Private - Not Published)' : '(Privat - Tidak Dipublikasikan)'}</span>` : ''}
                   </label>
                   <input 
                     type="text" 
                     id="auth-username" 
-                    placeholder="cth. nopalexe" 
+                    placeholder="${isEn ? 'e.g. nopalexe' : 'cth. nopalexe'}" 
                     required 
                     autocomplete="username"
                     class="w-full px-3 py-2 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition-colors"
@@ -397,16 +417,16 @@ export function renderAuthModal(state) {
                 <div>
                   <div class="flex items-center justify-between mb-1">
                     <label class="block text-xs font-semibold text-slate-300">
-                      Tagname <span class="text-amber-400 font-mono">(5 Digit Huruf & Angka)</span>
+                      Tagname <span class="text-amber-400 font-mono">${isEn ? '(5 Alphanumeric Chars)' : '(5 Digit Huruf & Angka)'}</span>
                     </label>
-                    <span class="text-[10px] text-slate-500 font-mono">${isRegisterMode ? 'Wajib 5 Karakter' : 'Akun lama otomatis'}</span>
+                    <span class="text-[10px] text-slate-500 font-mono">${isRegisterMode ? (isEn ? '5 Chars Required' : 'Wajib 5 Karakter') : (isEn ? 'Auto for legacy accounts' : 'Akun lama otomatis')}</span>
                   </div>
                   <div class="relative">
                     <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-mono text-xs font-bold">#</span>
                     <input 
                       type="text" 
                       id="auth-tagname" 
-                      placeholder="${isRegisterMode ? 'A1B2C' : 'SH101 (Kosongkan jika akun lama)'}" 
+                      placeholder="${isRegisterMode ? 'A1B2C' : (isEn ? 'SH101 (Leave blank for legacy account)' : 'SH101 (Kosongkan jika akun lama)')}" 
                       ${isRegisterMode ? 'required pattern="[A-Za-z0-9]{5}"' : ''}
                       maxlength="5"
                       class="w-full pl-7 pr-3 py-2 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-white placeholder-slate-500 font-mono uppercase tracking-wider focus:outline-none focus:border-amber-400 transition-colors"
@@ -418,7 +438,7 @@ export function renderAuthModal(state) {
                 <div>
                   <div class="flex items-center justify-between mb-1">
                     <label for="auth-password" class="block text-xs font-semibold text-slate-300">
-                      Password <span class="text-slate-500 text-[10px]">(Min. 6 Karakter Bebas)</span>
+                      Password <span class="text-slate-500 text-[10px]">${isEn ? '(Min. 6 Characters)' : '(Min. 6 Karakter Bebas)'}</span>
                     </label>
                   </div>
                   <div class="relative">
@@ -452,7 +472,9 @@ export function renderAuthModal(state) {
                 >
                   ${state.authLoading 
                     ? '...' 
-                    : (isRegisterMode ? `Daftar sebagai ${selectedAuthRole.toUpperCase()}` : `Masuk sebagai ${selectedAuthRole.toUpperCase()}`)}
+                    : (isRegisterMode
+                        ? (isEn ? `Register as ${selectedRoleLabel}` : `Daftar sebagai ${selectedRoleLabel}`)
+                        : (isEn ? `Sign In as ${selectedRoleLabel}` : `Masuk sebagai ${selectedRoleLabel}`))}
                 </button>
               </form>
 

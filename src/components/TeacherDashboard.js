@@ -1,9 +1,11 @@
 import { generatePermanentUID, extractProfileMetadata, normalizeRole } from '../utils/userProfiles.js';
+import { getLocalizedModule } from '../utils/i18n.js';
 
 /**
  * Compute comprehensive student academic records by merging communityUsers, leaderboard scores, and teacher evaluations
  */
 export function buildStudentAcademicRecords(state) {
+  const isEn = (state.lang || 'id') === 'en';
   const scores = state.scores || [];
   const evaluations = state.teacherEvaluations || {};
   const studentMap = new Map();
@@ -13,7 +15,7 @@ export function buildStudentAcademicRecords(state) {
     const role = normalizeRole(u.role || 'siswa');
     if (role !== 'siswa') return;
     const meta = extractProfileMetadata(u);
-    const name = meta.nickname || u.nama_lengkap || 'Siswa';
+    const name = meta.nickname || u.nama_lengkap || (isEn ? 'Student' : 'Siswa');
     const key = name.trim().toLowerCase();
     const uid = meta.uid || u.uid || generatePermanentUID(name);
 
@@ -100,7 +102,7 @@ export function buildStudentAcademicRecords(state) {
       gradeLetter,
       gradeBadge,
       passed: finalScore >= 75,
-      teacherNote: evalData?.note || 'Progres praktikum berjalan baik.'
+      teacherNote: evalData?.note || (isEn ? 'Lab progress is going well.' : 'Progres praktikum berjalan baik.')
     };
   });
 
@@ -108,12 +110,14 @@ export function buildStudentAcademicRecords(state) {
 }
 
 export function renderTeacherDashboard(state) {
+  const lang = state.lang || 'id';
+  const isEn = lang === 'en';
   const activeSubTab = state.teacherSubTab || 'grades'; // 'grades' | 'curriculum' | 'announcements' | 'ailogs'
   const searchQuery = (state.teacherSearchQuery || '').trim().toLowerCase();
   const gradeFilter = state.teacherGradeFilter || 'all'; // 'all' | 'passed' | 'remedial'
   const editingStudentUid = state.teacherEditingStudentUid || null;
 
-  const teacherName = state.userProfile?.nama_lengkap || state.userProfile?.nickname || 'Guru Pengampu';
+  const teacherName = state.userProfile?.nama_lengkap || state.userProfile?.nickname || (isEn ? 'Instructor' : 'Guru Pengampu');
   const teacherUid = state.userProfile?.uid || 'NV-GURU01';
 
   const allStudents = buildStudentAcademicRecords(state);
@@ -145,12 +149,52 @@ export function renderTeacherDashboard(state) {
   const announcements = state.classAnnouncements || [];
   const aiLogs = state.teacherAiLogs || [];
 
+  const seedAnnEn = {
+    'ann-1': {
+      title: 'Mandatory Lab: UTP Straight-Through Cable Crimping (T568B)',
+      targetClass: 'Regular Networking / PTI Class',
+      deadline: 'Friday, 23:59 WIB',
+      body: 'All students must complete the T568B Crimping Master simulation with at least 87.5% accuracy and completion time under 45 seconds.',
+      date: 'Today'
+    },
+    'ann-2': {
+      title: 'Module 1–3 Quizzes & Adaptive Comprehensive Exam Evaluation',
+      targetClass: 'All PTI Students',
+      deadline: 'Next Week',
+      body: 'Complete all formative quizzes across Modules 1 through 3 along with the Socratic AI-assisted essay section before the deadline.',
+      date: 'Yesterday'
+    }
+  };
+
+  const seedAiLogEn = {
+    'ailog-1': {
+      context: 'Crimping Master: T568B',
+      question: 'Why are Pin 3 and Pin 6 on a UTP cable not placed directly adjacent to each other?',
+      aiResponse: 'Great critical question, Shiina! On an RJ-45 connector, Pins 4 and 5 sit in the center for telephone (RJ-11) backward compatibility, so the second wire pair (Pins 3 & 6) straddles the center pair to keep twist symmetry balanced and suppress crosstalk.',
+      topic: 'Wire Pairs & Crosstalk'
+    },
+    'ailog-2': {
+      context: 'Module: Understanding Routers & Switches',
+      question: 'What is the main difference between how a Layer 2 Switch and a Router forward data packets?',
+      aiResponse: 'Let’s analyze this together, abduljabar: which device inspects the MAC Address table within a single local LAN segment, and which device reads IP Addresses to route packets across two distinct networks?',
+      topic: 'L2 Switch vs L3 Router'
+    },
+    'ailog-3': {
+      context: '3D Lab: LAN Tester',
+      question: 'If LED #3 on the remote LAN tester unit does not light up, what is the cause?',
+      aiResponse: 'Examine conductor path #3 (White-Green in T568B): if LED #3 stays off on both sides, did the RJ-45 brass contact blades fully pierce the copper wire insulation during crimping?',
+      topic: 'Pin Continuity Troubleshooting'
+    }
+  };
+
   const subTabs = [
-    { id: 'grades', icon: '📊', label: 'Rekap Nilai & Progres Siswa', badge: totalStudents },
-    { id: 'curriculum', icon: '📚', label: 'Kelola Materi & Bank Soal', badge: (state.moduls?.length || 0) + customQuestions.length },
-    { id: 'announcements', icon: '📢', label: 'Tugas & Pengumuman Kelas', badge: announcements.length },
-    { id: 'ailogs', icon: '🤖', label: 'Monitoring Log AI Sokratik', badge: aiLogs.length }
+    { id: 'grades', icon: '📊', label: isEn ? 'Student Grades & Progress' : 'Rekap Nilai & Progres Siswa', badge: totalStudents },
+    { id: 'curriculum', icon: '📚', label: isEn ? 'Modules & Question Bank' : 'Kelola Materi & Bank Soal', badge: (state.moduls?.length || 0) + customQuestions.length },
+    { id: 'announcements', icon: '📢', label: isEn ? 'Tasks & Announcements' : 'Tugas & Pengumuman Kelas', badge: announcements.length },
+    { id: 'ailogs', icon: '🤖', label: isEn ? 'Socratic AI Tutor Logs' : 'Monitoring Log AI Sokratik', badge: aiLogs.length }
   ];
+
+  const localizedModuls = (state.moduls || []).map(m => getLocalizedModule(m, lang));
 
   return `
     <div id="teacher-dashboard-root" class="pt-20 sm:pt-24 pb-16 space-y-6 animate-fadeIn">
@@ -162,14 +206,16 @@ export function renderTeacherDashboard(state) {
             <div class="space-y-1.5">
               <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-[11px] font-bold uppercase tracking-wider">
                 <span>👨‍🏫</span>
-                <span>Portal Akademik Guru & Dosen Pengampu</span>
+                <span>${isEn ? 'Teacher & Instructor Academic Portal' : 'Portal Akademik Guru & Dosen Pengampu'}</span>
                 <span class="text-emerald-400/70 font-mono">• ${teacherUid}</span>
               </div>
               <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight">
-                Selamat Bertugas, ${teacherName}
+                ${isEn ? `Welcome Back, ${teacherName}` : `Selamat Bertugas, ${teacherName}`}
               </h1>
               <p class="text-xs text-slate-300 max-w-2xl leading-relaxed">
-                Pantau capaian praktikum kabel UTP 8-Pin, evaluasi skor kuis & ujian komprehensif mahasiswa, kelola modul silabus TKJ, serta tinjau riwayat diskusi Socratic AI Tutor secara real-time.
+                ${isEn
+                  ? 'Monitor 8-pin UTP cable crimping labs, evaluate student quiz and comprehensive exam scores, curate networking syllabus modules, and review Socratic AI Tutor logs in real time.'
+                  : 'Pantau capaian praktikum kabel UTP 8-Pin, evaluasi skor kuis & ujian komprehensif mahasiswa, kelola modul silabus TKJ, serta tinjau riwayat diskusi Socratic AI Tutor secara real-time.'}
               </p>
             </div>
 
@@ -180,7 +226,7 @@ export function renderTeacherDashboard(state) {
                 class="px-3.5 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs transition-all shadow-md flex items-center gap-2 cursor-pointer"
               >
                 <span>📥</span>
-                <span>Export Nilai Siswa (CSV)</span>
+                <span>${isEn ? 'Export Student Grades (CSV)' : 'Export Nilai Siswa (CSV)'}</span>
               </button>
               <button
                 type="button"
@@ -188,7 +234,7 @@ export function renderTeacherDashboard(state) {
                 class="px-3.5 py-2.5 rounded-lg bg-white/[0.07] hover:bg-white/15 border border-white/15 text-white font-semibold text-xs transition-all flex items-center gap-2 cursor-pointer"
               >
                 <span>📢</span>
-                <span>Buat Pengumuman</span>
+                <span>${isEn ? 'Create Announcement' : 'Buat Pengumuman'}</span>
               </button>
             </div>
           </div>
@@ -196,24 +242,24 @@ export function renderTeacherDashboard(state) {
           <!-- 4 KPI Academic Telemetry Cards -->
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-5 pt-5 border-t border-white/[0.08]">
             <div class="p-3.5 rounded-xl bg-black/40 border border-white/[0.08]">
-              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Total Siswa Terdaftar</div>
-              <div class="text-xl font-bold text-white font-mono mt-1">${totalStudents} <span class="text-xs font-sans font-normal text-slate-400">Siswa</span></div>
-              <div class="text-[10px] text-emerald-400 mt-0.5">Aktif mengikuti praktikum</div>
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">${isEn ? 'Enrolled Students' : 'Total Siswa Terdaftar'}</div>
+              <div class="text-xl font-bold text-white font-mono mt-1">${totalStudents} <span class="text-xs font-sans font-normal text-slate-400">${isEn ? 'Students' : 'Siswa'}</span></div>
+              <div class="text-[10px] text-emerald-400 mt-0.5">${isEn ? 'Actively practicing labs' : 'Aktif mengikuti praktikum'}</div>
             </div>
             <div class="p-3.5 rounded-xl bg-black/40 border border-white/[0.08]">
-              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Rata-Rata Nilai Kelas</div>
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">${isEn ? 'Class Average Score' : 'Rata-Rata Nilai Kelas'}</div>
               <div class="text-xl font-bold text-amber-400 font-mono mt-1">${avgFinalScore} <span class="text-xs font-sans font-normal text-slate-400">/ 100</span></div>
-              <div class="text-[10px] text-slate-400 mt-0.5">Gabungan Kuis, Ujian & Lab</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">${isEn ? 'Combined Quiz, Exam & Lab' : 'Gabungan Kuis, Ujian & Lab'}</div>
             </div>
             <div class="p-3.5 rounded-xl bg-black/40 border border-white/[0.08]">
-              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Rata-Rata Akurasi Crimping</div>
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">${isEn ? 'Avg Crimping Accuracy' : 'Rata-Rata Akurasi Crimping'}</div>
               <div class="text-xl font-bold text-sky-400 font-mono mt-1">${avgCrimpingAcc}%</div>
-              <div class="text-[10px] text-slate-400 mt-0.5">Standar TIA/EIA-568A & B</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">${isEn ? 'TIA/EIA-568A & 568B Standards' : 'Standar TIA/EIA-568A & B'}</div>
             </div>
             <div class="p-3.5 rounded-xl bg-black/40 border border-white/[0.08]">
-              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Tingkat Kelulusan (KKM 75)</div>
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">${isEn ? 'Passing Rate (Min. 75)' : 'Tingkat Kelulusan (KKM 75)'}</div>
               <div class="text-xl font-bold text-emerald-400 font-mono mt-1">${passRate}% <span class="text-xs font-sans font-normal text-slate-400">(${passedCount}/${totalStudents})</span></div>
-              <div class="text-[10px] text-slate-400 mt-0.5">Memenuhi kompetensi dasar</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">${isEn ? 'Meets core competency' : 'Memenuhi kompetensi dasar'}</div>
             </div>
           </div>
         </div>
@@ -261,20 +307,20 @@ export function renderTeacherDashboard(state) {
               <div class="bezel-core p-5 space-y-4">
                 <div class="flex items-center justify-between border-b border-white/10 pb-3">
                   <div>
-                    <span class="text-[10px] font-mono uppercase tracking-wider text-amber-400 font-bold">Form Evaluasi & Penilaian Dosen/Guru</span>
+                    <span class="text-[10px] font-mono uppercase tracking-wider text-amber-400 font-bold">${isEn ? 'Instructor Evaluation & Grading Form' : 'Form Evaluasi & Penilaian Dosen/Guru'}</span>
                     <h3 class="text-sm font-bold text-white mt-0.5">
-                      Evaluasi Akademik: ${selectedStudentForEval.name} <span class="text-xs font-mono text-slate-400">(${selectedStudentForEval.uid})</span>
+                      ${isEn ? 'Academic Evaluation:' : 'Evaluasi Akademik:'} ${selectedStudentForEval.name} <span class="text-xs font-mono text-slate-400">(${selectedStudentForEval.uid})</span>
                     </h3>
                   </div>
                   <button type="button" id="btn-cancel-eval-student" class="px-2.5 py-1 rounded-md bg-white/10 text-slate-300 hover:text-white text-xs cursor-pointer">
-                    Tutup ✕
+                    ${isEn ? 'Close ✕' : 'Tutup ✕'}
                   </button>
                 </div>
 
                 <form id="form-teacher-save-eval" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <input type="hidden" id="eval-student-uid" value="${selectedStudentForEval.uid}" />
                   <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">Nilai Kuis Modul (0 - 100)</label>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">${isEn ? 'Module Quiz Score (0 - 100)' : 'Nilai Kuis Modul (0 - 100)'}</label>
                     <input
                       type="number"
                       id="eval-quiz-score"
@@ -286,7 +332,7 @@ export function renderTeacherDashboard(state) {
                     />
                   </div>
                   <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">Nilai Ujian Akhir (0 - 100)</label>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">${isEn ? 'Final Exam Score (0 - 100)' : 'Nilai Ujian Akhir (0 - 100)'}</label>
                     <input
                       type="number"
                       id="eval-exam-score"
@@ -298,7 +344,7 @@ export function renderTeacherDashboard(state) {
                     />
                   </div>
                   <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">Bonus XP Praktikum</label>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">${isEn ? 'Lab Bonus XP' : 'Bonus XP Praktikum'}</label>
                     <input
                       type="number"
                       id="eval-bonus-xp"
@@ -309,12 +355,12 @@ export function renderTeacherDashboard(state) {
                     />
                   </div>
                   <div class="sm:col-span-3">
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">Catatan Evaluasi & Feedback Guru</label>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">${isEn ? 'Teacher Evaluation & Feedback Note' : 'Catatan Evaluasi & Feedback Guru'}</label>
                     <input
                       type="text"
                       id="eval-teacher-note"
                       value="${selectedStudentForEval.teacherNote}"
-                      placeholder="Berikan masukan atas hasil praktikum dan pemahaman siswa..."
+                      placeholder="${isEn ? 'Provide feedback on the student’s lab performance and mastery...' : 'Berikan masukan atas hasil praktikum dan pemahaman siswa...'}"
                       required
                       class="w-full px-3 py-2 rounded-lg bg-black/50 border border-white/15 text-xs text-white focus:outline-none focus:border-emerald-400"
                     />
@@ -324,7 +370,7 @@ export function renderTeacherDashboard(state) {
                       type="submit"
                       class="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs transition-colors cursor-pointer"
                     >
-                      ✓ Simpan Nilai & Catatan Evaluasi
+                      ${isEn ? '✓ Save Score & Evaluation Note' : '✓ Simpan Nilai & Catatan Evaluasi'}
                     </button>
                   </div>
                 </form>
@@ -341,7 +387,7 @@ export function renderTeacherDashboard(state) {
                     type="text"
                     id="input-teacher-search-student"
                     value="${state.teacherSearchQuery || ''}"
-                    placeholder="Cari nama siswa atau UID (cth. Shiina, NV-849201)..."
+                    placeholder="${isEn ? 'Search student name or UID (e.g., Shiina, NV-849201)...' : 'Cari nama siswa atau UID (cth. Shiina, NV-849201)...'}"
                     class="w-full pl-9 pr-4 py-2 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
                   />
                   <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔍</span>
@@ -349,9 +395,9 @@ export function renderTeacherDashboard(state) {
 
                 <div class="flex items-center gap-1.5">
                   ${[
-                    { id: 'all', label: `Semua (${allStudents.length})` },
-                    { id: 'passed', label: `Lulus KKM (${passedCount})` },
-                    { id: 'remedial', label: `Perlu Bimbingan (${allStudents.length - passedCount})` }
+                    { id: 'all', label: isEn ? `All (${allStudents.length})` : `Semua (${allStudents.length})` },
+                    { id: 'passed', label: isEn ? `Passed (${passedCount})` : `Lulus KKM (${passedCount})` },
+                    { id: 'remedial', label: isEn ? `Needs Support (${allStudents.length - passedCount})` : `Perlu Bimbingan (${allStudents.length - passedCount})` }
                   ].map(f => `
                     <button
                       type="button"
@@ -373,15 +419,15 @@ export function renderTeacherDashboard(state) {
                 <table class="w-full text-left border-collapse min-w-[780px]">
                   <thead>
                     <tr class="border-b border-white/10 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                      <th class="py-3 px-3">Siswa & UID</th>
+                      <th class="py-3 px-3">${isEn ? 'Student & UID' : 'Siswa & UID'}</th>
                       <th class="py-3 px-3">Level & XP</th>
-                      <th class="py-3 px-3">Modul Selesai</th>
-                      <th class="py-3 px-3">Praktikum Crimping</th>
-                      <th class="py-3 px-3">Rata2 Kuis</th>
-                      <th class="py-3 px-3">Ujian Akhir</th>
-                      <th class="py-3 px-3">Nilai Akhir</th>
-                      <th class="py-3 px-3">Catatan Guru</th>
-                      <th class="py-3 px-3 text-right">Tindakan</th>
+                      <th class="py-3 px-3">${isEn ? 'Modules Done' : 'Modul Selesai'}</th>
+                      <th class="py-3 px-3">${isEn ? 'Crimping Lab' : 'Praktikum Crimping'}</th>
+                      <th class="py-3 px-3">${isEn ? 'Quiz Avg' : 'Rata2 Kuis'}</th>
+                      <th class="py-3 px-3">${isEn ? 'Final Exam' : 'Ujian Akhir'}</th>
+                      <th class="py-3 px-3">${isEn ? 'Final Grade' : 'Nilai Akhir'}</th>
+                      <th class="py-3 px-3">${isEn ? 'Teacher Note' : 'Catatan Guru'}</th>
+                      <th class="py-3 px-3 text-right">${isEn ? 'Actions' : 'Tindakan'}</th>
                     </tr>
                   </thead>
                   <tbody class="divide-y divide-white/[0.06] text-xs">
@@ -404,12 +450,12 @@ export function renderTeacherDashboard(state) {
                         </td>
                         <td class="py-3 px-3">
                           <span class="px-2 py-0.5 rounded bg-white/[0.06] text-slate-200 font-mono text-[11px]">
-                            ${stu.modulesCompleted} / ${state.moduls?.length || 3} Modul
+                            ${stu.modulesCompleted} / ${state.moduls?.length || 3} ${isEn ? 'Modules' : 'Modul'}
                           </span>
                         </td>
                         <td class="py-3 px-3 font-mono">
                           <div class="text-emerald-300 font-bold">${stu.crimpingAccuracy.toFixed(0)}% <span class="text-[10px] text-slate-400">(${stu.crimpingStandard})</span></div>
-                          <div class="text-[10px] text-slate-500">⏱ ${stu.crimpingTime} dtk</div>
+                          <div class="text-[10px] text-slate-500">⏱ ${stu.crimpingTime} ${isEn ? 'sec' : 'dtk'}</div>
                         </td>
                         <td class="py-3 px-3 font-mono font-bold text-slate-200">${stu.quizAvg}</td>
                         <td class="py-3 px-3 font-mono font-bold text-slate-200">${stu.examScore}</td>
@@ -430,14 +476,14 @@ export function renderTeacherDashboard(state) {
                             data-open-eval-student="${stu.uid}"
                             class="px-2.5 py-1 rounded-md bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/35 text-emerald-300 text-[11px] font-bold transition-colors cursor-pointer mr-1"
                           >
-                            📝 Nilai
+                            ${isEn ? '📝 Grade' : '📝 Nilai'}
                           </button>
                           <button
                             type="button"
                             data-view-profile="${stu.name}"
                             class="px-2 py-1 rounded-md bg-white/[0.06] hover:bg-white/15 border border-white/10 text-slate-300 text-[11px] transition-colors cursor-pointer"
                           >
-                            Profil
+                            ${isEn ? 'Profile' : 'Profil'}
                           </button>
                         </td>
                       </tr>
@@ -460,24 +506,24 @@ export function renderTeacherDashboard(state) {
               <div class="bezel-core p-5 space-y-4">
                 <div class="flex items-center justify-between">
                   <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                    <span>📘</span> Daftar Modul Kurikulum TKJ Aktif
+                    <span>📘</span> ${isEn ? 'Active Networking Curriculum Modules' : 'Daftar Modul Kurikulum TKJ Aktif'}
                   </h3>
                   <span class="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/25">
-                    ${state.moduls?.length || 0} Modul Tersedia
+                    ${localizedModuls.length} ${isEn ? 'Modules Available' : 'Modul Tersedia'}
                   </span>
                 </div>
 
                 <div class="space-y-2.5">
-                  ${(state.moduls || []).map((m, idx) => `
+                  ${localizedModuls.map((m, idx) => `
                     <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-start justify-between gap-3">
                       <div class="space-y-1">
                         <div class="flex items-center gap-2">
-                          <span class="px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-300 font-mono text-[10px] font-bold">Modul ${idx + 1}</span>
+                          <span class="px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-300 font-mono text-[10px] font-bold">${isEn ? `Module ${idx + 1}` : `Modul ${idx + 1}`}</span>
                           <h4 class="text-xs font-bold text-white">${m.judul}</h4>
                         </div>
                         <p class="text-[11px] text-slate-400 leading-relaxed">${m.deskripsi}</p>
                         <div class="flex items-center gap-3 text-[10px] font-mono text-slate-500 pt-1">
-                          <span>⏱ ${m.estimasi_menit || 15} Menit</span>
+                          <span>⏱ ${m.estimasi_menit || 15} ${isEn ? 'Mins' : 'Menit'}</span>
                           <span>•</span>
                           <span class="text-amber-400">+${m.xp_reward || 100} XP</span>
                         </div>
@@ -489,7 +535,7 @@ export function renderTeacherDashboard(state) {
                           data-select-modul="${idx}"
                           class="px-2.5 py-1 rounded-md bg-white/[0.06] hover:bg-white/15 text-slate-200 text-[11px] border border-white/10 cursor-pointer"
                         >
-                          Buka
+                          ${isEn ? 'Open' : 'Buka'}
                         </button>
                         ${idx >= 3 ? `
                           <button
@@ -497,7 +543,7 @@ export function renderTeacherDashboard(state) {
                             data-delete-modul="${m.id}"
                             class="px-2 py-1 rounded-md bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-[11px] border border-rose-500/30 cursor-pointer"
                           >
-                            Hapus
+                            ${isEn ? 'Delete' : 'Hapus'}
                           </button>
                         ` : ''}
                       </div>
@@ -507,20 +553,20 @@ export function renderTeacherDashboard(state) {
 
                 <!-- Form Tambah Modul Baru -->
                 <form id="form-teacher-add-modul" class="pt-4 border-t border-white/10 space-y-3">
-                  <h4 class="text-xs font-bold text-emerald-300 uppercase tracking-wider">+ Tambah Modul Pembelajaran Baru</h4>
+                  <h4 class="text-xs font-bold text-emerald-300 uppercase tracking-wider">${isEn ? '+ Add New Learning Module' : '+ Tambah Modul Pembelajaran Baru'}</h4>
                   <div>
-                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Judul Modul</label>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">${isEn ? 'Module Title' : 'Judul Modul'}</label>
                     <input
                       type="text"
                       id="teacher-modul-title"
-                      placeholder="cth. Konfigurasi VLAN & Trunking pada Switch Manageable"
+                      placeholder="${isEn ? 'e.g., VLAN & Trunking Configuration on Managed Switches' : 'cth. Konfigurasi VLAN & Trunking pada Switch Manageable'}"
                       required
                       class="w-full px-3 py-2 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-emerald-400"
                     />
                   </div>
                   <div class="grid grid-cols-2 gap-3">
                     <div>
-                      <label class="block text-[11px] font-semibold text-slate-300 mb-1">Estimasi Waktu (Menit)</label>
+                      <label class="block text-[11px] font-semibold text-slate-300 mb-1">${isEn ? 'Estimated Time (Minutes)' : 'Estimasi Waktu (Menit)'}</label>
                       <input
                         type="number"
                         id="teacher-modul-minutes"
@@ -532,7 +578,7 @@ export function renderTeacherDashboard(state) {
                       />
                     </div>
                     <div>
-                      <label class="block text-[11px] font-semibold text-slate-300 mb-1">Reward XP Kelulusan</label>
+                      <label class="block text-[11px] font-semibold text-slate-300 mb-1">${isEn ? 'Completion XP Reward' : 'Reward XP Kelulusan'}</label>
                       <input
                         type="number"
                         id="teacher-modul-xp"
@@ -545,11 +591,11 @@ export function renderTeacherDashboard(state) {
                     </div>
                   </div>
                   <div>
-                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Deskripsi & Ringkasan Materi</label>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">${isEn ? 'Description & Summary' : 'Deskripsi & Ringkasan Materi'}</label>
                     <textarea
                       id="teacher-modul-desc"
                       rows="2"
-                      placeholder="Jelaskan kompetensi dasar dan langkah praktikum pada modul ini..."
+                      placeholder="${isEn ? 'Describe core competencies and lab steps covered in this module...' : 'Jelaskan kompetensi dasar dan langkah praktikum pada modul ini...'}"
                       required
                       class="w-full px-3 py-2 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-emerald-400"
                     ></textarea>
@@ -559,7 +605,7 @@ export function renderTeacherDashboard(state) {
                     id="btn-teacher-submit-modul"
                     class="w-full py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs transition-colors cursor-pointer"
                   >
-                    + Publikasikan Modul ke Halaman Siswa
+                    ${isEn ? '+ Publish Module to Student Portal' : '+ Publikasikan Modul ke Halaman Siswa'}
                   </button>
                 </form>
               </div>
@@ -572,45 +618,45 @@ export function renderTeacherDashboard(state) {
               <div class="bezel-core p-5 space-y-4">
                 <div class="flex items-center justify-between">
                   <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                    <span>📝</span> Bank Soal Kuis & Ujian Adaptif
+                    <span>📝</span> ${isEn ? 'Quiz & Adaptive Exam Question Bank' : 'Bank Soal Kuis & Ujian Adaptif'}
                   </h3>
                   <span class="text-[10px] font-mono text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded border border-amber-400/25">
-                    ${15 + customQuestions.length} Total Soal
+                    ${15 + customQuestions.length} ${isEn ? 'Total Questions' : 'Total Soal'}
                   </span>
                 </div>
 
                 <form id="form-teacher-add-question" class="space-y-3">
-                  <h4 class="text-xs font-bold text-amber-300 uppercase tracking-wider">+ Buat Soal Evaluasi Baru</h4>
+                  <h4 class="text-xs font-bold text-amber-300 uppercase tracking-wider">${isEn ? '+ Create New Assessment Question' : '+ Buat Soal Evaluasi Baru'}</h4>
                   <div>
-                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">Pertanyaan Soal</label>
+                    <label class="block text-[11px] font-semibold text-slate-300 mb-1">${isEn ? 'Question Prompt' : 'Pertanyaan Soal'}</label>
                     <textarea
                       id="teacher-q-text"
                       rows="2"
-                      placeholder="cth. Mengapa pasangan kabel hijau (Pin 3 & Pin 6) pada standar T568B mengapit pasangan kabel biru?"
+                      placeholder="${isEn ? 'e.g., Why does the green pair (Pins 3 & 6) straddle the blue pair in the T568B standard?' : 'cth. Mengapa pasangan kabel hijau (Pin 3 & Pin 6) pada standar T568B mengapit pasangan kabel biru?'}"
                       required
                       class="w-full px-3 py-2 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-amber-400"
                     ></textarea>
                   </div>
                   <div class="grid grid-cols-2 gap-2">
-                    <input type="text" id="teacher-q-opt-a" placeholder="Pilihan A" required class="px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-white" />
-                    <input type="text" id="teacher-q-opt-b" placeholder="Pilihan B" required class="px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-white" />
-                    <input type="text" id="teacher-q-opt-c" placeholder="Pilihan C" required class="px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-white" />
-                    <input type="text" id="teacher-q-opt-d" placeholder="Pilihan D" required class="px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-white" />
+                    <input type="text" id="teacher-q-opt-a" placeholder="${isEn ? 'Option A' : 'Pilihan A'}" required class="px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-white" />
+                    <input type="text" id="teacher-q-opt-b" placeholder="${isEn ? 'Option B' : 'Pilihan B'}" required class="px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-white" />
+                    <input type="text" id="teacher-q-opt-c" placeholder="${isEn ? 'Option C' : 'Pilihan C'}" required class="px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-white" />
+                    <input type="text" id="teacher-q-opt-d" placeholder="${isEn ? 'Option D' : 'Pilihan D'}" required class="px-3 py-1.5 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-white" />
                   </div>
                   <div class="grid grid-cols-2 gap-2">
                     <div>
-                      <label class="block text-[10px] text-slate-400 mb-1">Kunci Jawaban Benar</label>
+                      <label class="block text-[10px] text-slate-400 mb-1">${isEn ? 'Correct Answer Key' : 'Kunci Jawaban Benar'}</label>
                       <select id="teacher-q-correct" class="w-full px-3 py-1.5 rounded-lg bg-[#0d111a] border border-white/15 text-xs text-white">
-                        <option value="0">Pilihan A</option>
-                        <option value="1">Pilihan B</option>
-                        <option value="2">Pilihan C</option>
-                        <option value="3">Pilihan D</option>
+                        <option value="0">${isEn ? 'Option A' : 'Pilihan A'}</option>
+                        <option value="1">${isEn ? 'Option B' : 'Pilihan B'}</option>
+                        <option value="2">${isEn ? 'Option C' : 'Pilihan C'}</option>
+                        <option value="3">${isEn ? 'Option D' : 'Pilihan D'}</option>
                       </select>
                     </div>
                     <div>
-                      <label class="block text-[10px] text-slate-400 mb-1">Target Modul</label>
+                      <label class="block text-[10px] text-slate-400 mb-1">${isEn ? 'Target Module' : 'Target Modul'}</label>
                       <select id="teacher-q-modul" class="w-full px-3 py-1.5 rounded-lg bg-[#0d111a] border border-white/15 text-xs text-white">
-                        ${(state.moduls || []).map((m, idx) => `<option value="${m.id}">Modul ${idx + 1}: ${m.judul}</option>`).join('')}
+                        ${localizedModuls.map((m, idx) => `<option value="${m.id}">${isEn ? `Module ${idx + 1}` : `Modul ${idx + 1}`}: ${m.judul}</option>`).join('')}
                       </select>
                     </div>
                   </div>
@@ -619,24 +665,26 @@ export function renderTeacherDashboard(state) {
                     id="btn-teacher-submit-question"
                     class="w-full py-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-black font-bold text-xs transition-colors cursor-pointer"
                   >
-                    + Simpan Soal ke Bank Kuis
+                    ${isEn ? '+ Save Question to Quiz Bank' : '+ Simpan Soal ke Bank Kuis'}
                   </button>
                 </form>
 
                 <!-- Daftar Soal Tambahan Guru -->
                 <div class="pt-3 border-t border-white/10 space-y-2">
-                  <div class="text-[11px] font-bold text-slate-300">Soal Kuis yang Ditambahkan Guru (${customQuestions.length})</div>
+                  <div class="text-[11px] font-bold text-slate-300">${isEn ? `Teacher-Added Questions (${customQuestions.length})` : `Soal Kuis yang Ditambahkan Guru (${customQuestions.length})`}</div>
                   ${customQuestions.length > 0 ? customQuestions.map((q, i) => `
                     <div class="p-3 rounded-lg bg-white/[0.03] border border-white/10 space-y-1">
                       <div class="flex items-start justify-between gap-2">
                         <span class="text-xs font-semibold text-white">${i + 1}. ${q.pertanyaan}</span>
-                        <button type="button" data-delete-teacher-q="${q.id}" class="text-rose-400 hover:text-rose-300 text-[11px] shrink-0 cursor-pointer">Hapus</button>
+                        <button type="button" data-delete-teacher-q="${q.id}" class="text-rose-400 hover:text-rose-300 text-[11px] shrink-0 cursor-pointer">${isEn ? 'Delete' : 'Hapus'}</button>
                       </div>
-                      <div class="text-[10px] font-mono text-emerald-400">Kunci: Pilihan ${['A', 'B', 'C', 'D'][q.jawaban_benar] || 'A'} — ${q.pilihan?.[q.jawaban_benar] || ''}</div>
+                      <div class="text-[10px] font-mono text-emerald-400">${isEn ? 'Key: Option' : 'Kunci: Pilihan'} ${['A', 'B', 'C', 'D'][q.jawaban_benar] || 'A'} — ${q.pilihan?.[q.jawaban_benar] || ''}</div>
                     </div>
                   `).join('') : `
                     <div class="p-3 rounded-lg bg-white/[0.02] border border-dashed border-white/10 text-[11px] text-slate-400 text-center">
-                      Selain 15 soal kuis utama bawaan kurikulum, soal baru yang Anda tambahkan akan tampil di sini.
+                      ${isEn
+                        ? 'Alongside the 15 built-in curriculum quiz items, custom questions you create will appear here.'
+                        : 'Selain 15 soal kuis utama bawaan kurikulum, soal baru yang Anda tambahkan akan tampil di sini.'}
                     </div>
                   `}
                 </div>
@@ -654,47 +702,47 @@ export function renderTeacherDashboard(state) {
             <div class="bezel-shell">
               <div class="bezel-core p-5 space-y-4">
                 <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                  <span>📢</span> Siarkan Pengumuman / Tugas Praktikum
+                  <span>📢</span> ${isEn ? 'Broadcast Announcement / Lab Assignment' : 'Siarkan Pengumuman / Tugas Praktikum'}
                 </h3>
                 <form id="form-teacher-announcement" class="space-y-3">
                   <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">Judul Tugas / Pengumuman</label>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">${isEn ? 'Assignment / Announcement Title' : 'Judul Tugas / Pengumuman'}</label>
                     <input
                       type="text"
                       id="ann-title"
-                      placeholder="cth. Praktikum Wajib: Perakitan Kabel Crossover T568A-T568B"
+                      placeholder="${isEn ? 'e.g., Mandatory Lab: Crossover Cable Assembly (T568A–T568B)' : 'cth. Praktikum Wajib: Perakitan Kabel Crossover T568A-T568B'}"
                       required
                       class="w-full px-3 py-2 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-emerald-400"
                     />
                   </div>
                   <div class="grid grid-cols-2 gap-2.5">
                     <div>
-                      <label class="block text-xs font-semibold text-slate-300 mb-1">Target Kelas</label>
+                      <label class="block text-xs font-semibold text-slate-300 mb-1">${isEn ? 'Target Class' : 'Target Kelas'}</label>
                       <input
                         type="text"
                         id="ann-class"
-                        value="Seluruh Kelas TKJ / PTI"
+                        value="${isEn ? 'All Networking / PTI Classes' : 'Seluruh Kelas TKJ / PTI'}"
                         required
                         class="w-full px-3 py-2 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-white"
                       />
                     </div>
                     <div>
-                      <label class="block text-xs font-semibold text-slate-300 mb-1">Tenggat Waktu</label>
+                      <label class="block text-xs font-semibold text-slate-300 mb-1">${isEn ? 'Deadline' : 'Tenggat Waktu'}</label>
                       <input
                         type="text"
                         id="ann-deadline"
-                        placeholder="cth. Jumat, 23:59 WIB"
+                        placeholder="${isEn ? 'e.g., Friday, 23:59 WIB' : 'cth. Jumat, 23:59 WIB'}"
                         required
                         class="w-full px-3 py-2 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-white"
                       />
                     </div>
                   </div>
                   <div>
-                    <label class="block text-xs font-semibold text-slate-300 mb-1">Instruksi Detail</label>
+                    <label class="block text-xs font-semibold text-slate-300 mb-1">${isEn ? 'Detailed Instructions' : 'Instruksi Detail'}</label>
                     <textarea
                       id="ann-body"
                       rows="3"
-                      placeholder="Tuliskan instruksi praktikum atau informasi ujian untuk siswa..."
+                      placeholder="${isEn ? 'Write lab instructions or exam guidelines for students...' : 'Tuliskan instruksi praktikum atau informasi ujian untuk siswa...'}"
                       required
                       class="w-full px-3 py-2 rounded-lg bg-white/[0.04] border border-white/10 text-xs text-white focus:outline-none focus:border-emerald-400"
                     ></textarea>
@@ -704,7 +752,7 @@ export function renderTeacherDashboard(state) {
                     id="btn-submit-announcement"
                     class="w-full py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-bold text-xs transition-colors cursor-pointer"
                   >
-                    📢 Publikasikan & Kirim ke Ruang Diskusi Siswa
+                    ${isEn ? '📢 Publish & Broadcast to Student Lounge' : '📢 Publikasikan & Kirim ke Ruang Diskusi Siswa'}
                   </button>
                 </form>
               </div>
@@ -715,37 +763,40 @@ export function renderTeacherDashboard(state) {
             <div class="bezel-shell">
               <div class="bezel-core p-5 space-y-3.5">
                 <div class="flex items-center justify-between">
-                  <h3 class="text-sm font-bold text-white">Daftar Pengumuman & Tugas Aktif (${announcements.length})</h3>
-                  <span class="text-[10px] font-mono text-emerald-400">Tersinkron ke Komunitas</span>
+                  <h3 class="text-sm font-bold text-white">${isEn ? `Active Announcements & Assignments (${announcements.length})` : `Daftar Pengumuman & Tugas Aktif (${announcements.length})`}</h3>
+                  <span class="text-[10px] font-mono text-emerald-400">${isEn ? 'Synced to Community' : 'Tersinkron ke Komunitas'}</span>
                 </div>
 
                 <div class="space-y-3">
-                  ${announcements.map(ann => `
+                  ${announcements.map(ann => {
+                    const enOver = isEn ? seedAnnEn[ann.id] : null;
+                    return `
                     <div class="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-2">
                       <div class="flex items-start justify-between gap-2">
                         <div>
                           <div class="flex items-center gap-2">
                             <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">
-                              ${ann.targetClass || 'Kelas TKJ'}
+                              ${enOver?.targetClass || ann.targetClass || (isEn ? 'Networking Class' : 'Kelas TKJ')}
                             </span>
-                            <span class="text-[10px] font-mono text-amber-400">⏳ Tenggat: ${ann.deadline}</span>
+                            <span class="text-[10px] font-mono text-amber-400">⏳ ${isEn ? 'Due' : 'Tenggat'}: ${enOver?.deadline || ann.deadline}</span>
                           </div>
-                          <h4 class="text-sm font-bold text-white mt-1.5">${ann.title}</h4>
+                          <h4 class="text-sm font-bold text-white mt-1.5">${enOver?.title || ann.title}</h4>
                         </div>
                         <button
                           type="button"
                           data-delete-announcement="${ann.id}"
                           class="px-2 py-1 rounded bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-[10px] border border-rose-500/30 cursor-pointer shrink-0"
                         >
-                          Hapus
+                          ${isEn ? 'Delete' : 'Hapus'}
                         </button>
                       </div>
-                      <p class="text-xs text-slate-300 leading-relaxed">${ann.body}</p>
+                      <p class="text-xs text-slate-300 leading-relaxed">${enOver?.body || ann.body}</p>
                       <div class="text-[10px] text-slate-500 font-mono pt-1">
-                        Oleh: ${ann.author} • ${ann.date}
+                        ${isEn ? 'By' : 'Oleh'}: ${ann.author} • ${enOver?.date || ann.date}
                       </div>
                     </div>
-                  `).join('')}
+                  `;
+                  }).join('')}
                 </div>
               </div>
             </div>
@@ -760,41 +811,46 @@ export function renderTeacherDashboard(state) {
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-3">
               <div>
                 <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                  <span>🤖</span> Rekaman Diagnostik Tanya-Jawab Socratic AI Tutor
+                  <span>🤖</span> ${isEn ? 'Socratic AI Tutor Diagnostic Q&A Logs' : 'Rekaman Diagnostik Tanya-Jawab Socratic AI Tutor'}
                 </h3>
                 <p class="text-xs text-slate-400 mt-0.5">
-                  Membantu Guru mengidentifikasi miskonsepsi jaringan komputer yang dialami siswa saat praktikum mandiri.
+                  ${isEn
+                    ? 'Helps instructors identify computer networking misconceptions encountered by students during independent lab sessions.'
+                    : 'Membantu Guru mengidentifikasi miskonsepsi jaringan komputer yang dialami siswa saat praktikum mandiri.'}
                 </p>
               </div>
               <span class="px-2.5 py-1 rounded-md bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs font-mono font-bold shrink-0">
-                ${aiLogs.length} Interaksi Tercatat
+                ${aiLogs.length} ${isEn ? 'Recorded Interactions' : 'Interaksi Tercatat'}
               </span>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              ${aiLogs.map(log => `
+              ${aiLogs.map(log => {
+                const enOver = isEn ? seedAiLogEn[log.id] : null;
+                return `
                 <div class="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-2.5">
                   <div class="flex items-center justify-between text-[11px]">
                     <div class="flex items-center gap-2">
                       <span class="font-bold text-white">${log.studentName}</span>
                       <span class="font-mono text-amber-400 text-[10px]">(${log.studentUid})</span>
                     </div>
-                    <span class="px-2 py-0.5 rounded bg-white/[0.06] text-slate-300 font-mono text-[10px]">${log.context}</span>
+                    <span class="px-2 py-0.5 rounded bg-white/[0.06] text-slate-300 font-mono text-[10px]">${enOver?.context || log.context}</span>
                   </div>
                   <div class="p-2.5 rounded-lg bg-black/40 border border-white/[0.06] text-xs">
-                    <div class="text-[10px] font-bold text-sky-400 mb-0.5">Pertanyaan Siswa:</div>
-                    <div class="text-slate-200">"${log.question}"</div>
+                    <div class="text-[10px] font-bold text-sky-400 mb-0.5">${isEn ? 'Student Question:' : 'Pertanyaan Siswa:'}</div>
+                    <div class="text-slate-200">"${enOver?.question || log.question}"</div>
                   </div>
                   <div class="p-2.5 rounded-lg bg-emerald-500/[0.07] border border-emerald-500/20 text-xs">
-                    <div class="text-[10px] font-bold text-emerald-400 mb-0.5">Respons Bimbingan Sokratik AI:</div>
-                    <div class="text-slate-300 leading-relaxed">${log.aiResponse}</div>
+                    <div class="text-[10px] font-bold text-emerald-400 mb-0.5">${isEn ? 'Socratic AI Guidance Response:' : 'Respons Bimbingan Sokratik AI:'}</div>
+                    <div class="text-slate-300 leading-relaxed">${enOver?.aiResponse || log.aiResponse}</div>
                   </div>
                   <div class="flex items-center justify-between text-[10px] text-slate-500 font-mono">
-                    <span>Topik: ${log.topic}</span>
+                    <span>${isEn ? 'Topic' : 'Topik'}: ${enOver?.topic || log.topic}</span>
                     <span>${log.time}</span>
                   </div>
                 </div>
-              `).join('')}
+              `;
+              }).join('')}
             </div>
           </div>
         </div>

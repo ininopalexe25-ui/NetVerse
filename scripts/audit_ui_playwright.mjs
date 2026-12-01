@@ -607,14 +607,15 @@ async function runAudit() {
           await aiGradeBtn.click();
           await page.waitForTimeout(500);
 
-          const aiFeedback = await page.$('text=Analisis AI Assistant:');
+          const aiFeedback = await page.$('text=Analisis AI Assistant:') || await page.$('text=AI Assistant Analysis:');
           const noUndefinedAi = await page.evaluate(() => {
             const text = document.body.innerText;
-            return text.includes('Nilai AI:') && !text.includes('Nilai AI: undefined');
+            const hasScoreLabel = text.includes('Nilai AI:') || text.includes('AI Score:');
+            return hasScoreLabel && !text.includes('Nilai AI: undefined') && !text.includes('AI Score: undefined');
           });
           recordCheck('AI Assistant semantic grading feedback rendered', !!aiFeedback && noUndefinedAi);
 
-          const conceptKey = await page.$('text=Lihat Panduan Konsep Ideal 🔑');
+          const conceptKey = await page.$('text=Lihat Panduan Konsep Ideal 🔑') || await page.$('text=View Ideal Concept Guide 🔑');
           recordCheck('Ideal concept guide accordion rendered', !!conceptKey);
         }
       }
@@ -1428,8 +1429,8 @@ async function runAudit() {
           const modalText = document.getElementById('user-profile-modal-backdrop')?.innerText || '';
           const hasNickname = !!document.getElementById('profile-modal-nickname')?.innerText;
           const hasUid = !!document.getElementById('profile-modal-uid')?.innerText;
-          const hasPrivacyShield = modalText.includes('Privasi Terlindungi') || modalText.includes('dirahasiakan');
-          const hasAchievements = modalText.includes('Raihan & Pencapaian') || modalText.includes('Terbuka');
+          const hasPrivacyShield = modalText.includes('Privasi Terlindungi') || modalText.includes('dirahasiakan') || modalText.includes('Privacy Protected') || modalText.includes('hidden');
+          const hasAchievements = modalText.includes('Raihan & Pencapaian') || modalText.includes('Terbuka') || modalText.includes('Achievements') || modalText.includes('Unlocked');
           return { hasNickname, hasUid, hasPrivacyShield, hasAchievements };
         });
 
@@ -1593,7 +1594,7 @@ async function runAudit() {
       await page.click('[data-admin-tab="moderation"]');
       await page.waitForTimeout(250);
       const modText = await page.$eval('#admin-dashboard-root', el => el.innerText);
-      recordCheck('Admin Community Chat & Leaderboard Moderation rendered', modText.includes('Moderasi Pesan Diskusi'));
+      recordCheck('Admin Community Chat & Leaderboard Moderation rendered', modText.includes('Moderasi Pesan Diskusi') || modText.includes('Community Chat Moderation'));
     }
 
 

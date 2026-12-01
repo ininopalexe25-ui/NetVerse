@@ -247,7 +247,7 @@ export function renderLeaderboard(scores = [], currentUser = {}, activeFilter = 
             <div 
               data-view-profile="${top2.name}"
               class="p-4 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] border border-white/10 flex flex-col justify-between order-2 sm:order-1 relative overflow-hidden cursor-pointer transition-all hover:scale-[1.01]"
-              title="Klik untuk melihat profil ${top2.name}"
+              title="${lang === 'en' ? `Click to view ${top2.name}'s profile` : `Klik untuk melihat profil ${top2.name}`}"
             >
               <div class="flex items-center justify-between mb-3">
                 <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-400/10 text-slate-300 border border-slate-400/20">
@@ -258,7 +258,7 @@ export function renderLeaderboard(scores = [], currentUser = {}, activeFilter = 
               <div>
                 <div class="text-sm font-bold text-white truncate flex items-center justify-between">
                   <span>${top2.name}</span>
-                  <span class="text-[10px] text-amber-400 font-mono font-normal">Lihat Profil 👤</span>
+                  <span class="text-[10px] text-amber-400 font-mono font-normal">${lang === 'en' ? 'View Profile 👤' : 'Lihat Profil 👤'}</span>
                 </div>
                 <div class="flex items-center gap-2 mt-1 text-xs">
                   <span class="text-emerald-400 font-mono font-semibold">${top2.time}</span>
@@ -283,7 +283,7 @@ export function renderLeaderboard(scores = [], currentUser = {}, activeFilter = 
           <div 
             data-view-profile="${top1.name}"
             class="p-5 rounded-xl bg-gradient-to-b from-amber-500/15 via-amber-500/5 to-transparent hover:from-amber-500/25 border border-amber-400/30 flex flex-col justify-between order-1 sm:order-2 relative shadow-[0_12px_30px_rgba(245,158,11,0.08)] cursor-pointer transition-all hover:scale-[1.01]"
-            title="Klik untuk melihat profil ${top1.name}"
+            title="${lang === 'en' ? `Click to view ${top1.name}'s profile` : `Klik untuk melihat profil ${top1.name}`}"
           >
             <div class="flex items-center justify-between mb-3">
               <span class="px-2.5 py-1 rounded-md text-[10px] font-bold bg-amber-400 text-black shadow-sm flex items-center gap-1">
@@ -295,7 +295,7 @@ export function renderLeaderboard(scores = [], currentUser = {}, activeFilter = 
             <div>
               <div class="text-base font-bold text-white truncate flex items-center justify-between">
                 <span>${top1.name}</span>
-                <span class="text-[11px] text-amber-400 font-mono font-semibold">Lihat Profil 👤</span>
+                <span class="text-[11px] text-amber-400 font-mono font-semibold">${lang === 'en' ? 'View Profile 👤' : 'Lihat Profil 👤'}</span>
               </div>
               <div class="flex items-center gap-2 mt-1.5 text-xs">
                 <span class="text-emerald-400 font-mono font-bold text-sm">${top1.time}</span>
@@ -320,7 +320,7 @@ export function renderLeaderboard(scores = [], currentUser = {}, activeFilter = 
             <div 
               data-view-profile="${top3.name}"
               class="p-4 rounded-xl bg-white/[0.02] hover:bg-white/[0.06] border border-white/10 flex flex-col justify-between order-3 sm:order-3 relative overflow-hidden cursor-pointer transition-all hover:scale-[1.01]"
-              title="Klik untuk melihat profil ${top3.name}"
+              title="${lang === 'en' ? `Click to view ${top3.name}'s profile` : `Klik untuk melihat profil ${top3.name}`}"
             >
               <div class="flex items-center justify-between mb-3">
                 <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-700/20 text-amber-500 border border-amber-700/30">
@@ -331,7 +331,7 @@ export function renderLeaderboard(scores = [], currentUser = {}, activeFilter = 
               <div>
                 <div class="text-sm font-bold text-white truncate flex items-center justify-between">
                   <span>${top3.name}</span>
-                  <span class="text-[10px] text-amber-400 font-mono font-normal">Lihat Profil 👤</span>
+                  <span class="text-[10px] text-amber-400 font-mono font-normal">${lang === 'en' ? 'View Profile 👤' : 'Lihat Profil 👤'}</span>
                 </div>
                 <div class="flex items-center gap-2 mt-1 text-xs">
                   <span class="text-emerald-400 font-mono font-semibold">${top3.time}</span>
@@ -376,7 +376,7 @@ export function renderLeaderboard(scores = [], currentUser = {}, activeFilter = 
                 ${displayScores.map(s => `
                   <tr 
                     data-view-profile="${s.name}" 
-                    title="Klik untuk melihat profil ${s.name}"
+                    title="${lang === 'en' ? `Click to view ${s.name}'s profile` : `Klik untuk melihat profil ${s.name}`}"
                     class="cursor-pointer transition-colors ${s.isCurrent ? 'bg-amber-400/10 font-bold text-white hover:bg-amber-400/20' : 'hover:bg-white/[0.04]'}"
                   >
                     <td class="py-3.5 px-4 sm:px-6 font-mono font-bold ${

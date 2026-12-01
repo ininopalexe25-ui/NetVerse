@@ -865,7 +865,7 @@ export const ASSESSMENT_ESSAYS = [
       cn: '请深入解释为什么在T568B和T568A接线标准中，第3和第6引脚的线对要故意跨越第4和第5（蓝色）引脚进行拆分排列，而不是简单按顺序成对排列（1-2、3-4、5-6、7-8）？请从高频差分信号消除近端串扰（NEXT）的物理机制、以及向下兼容传统RJ-11电话系统的历史渊源两方面进行系统论述。'
     },
     rubrik: {
-      keywords: ['rj-11', 'telepon', 'pin 4', 'pin 5', 'crosstalk', 'next', 'diferensial', 'induktansi', 'pasangan', 'kompatibilitas'],
+      keywords: ['rj-11', 'telepon', 'telephone', 'pin 4', 'pin 5', 'crosstalk', 'next', 'diferensial', 'differential', 'induktansi', 'pasangan', 'pair', 'kompatibilitas', 'compatibility'],
       minWords: 20,
       kriteria: [
         'Menyebutkan kompatibilitas dengan standar telepon RJ-11 pada pin 4 dan pin 5',

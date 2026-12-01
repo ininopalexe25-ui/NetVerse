@@ -40,7 +40,8 @@ export function validateTagname(tagname = '') {
  * @param {Array} scores - List of scores from leaderboard
  * @returns {Array} Array of achievement objects
  */
-export function computeAchievements(user = {}, scores = []) {
+export function computeAchievements(user = {}, scores = [], lang = 'id') {
+  const isEn = lang === 'en';
   const userScores = (scores || []).filter(s => 
     (user.id && s.user_id === user.id) ||
     (user.nama_lengkap && (s.player_name || '').trim().toLowerCase() === (user.nama_lengkap || '').trim().toLowerCase()) ||
@@ -63,49 +64,61 @@ export function computeAchievements(user = {}, scores = []) {
   return [
     {
       id: 'precision_expert',
-      title: 'Presisi Sempurna (100% Accuracy)',
+      title: isEn ? 'Perfect Precision (100% Accuracy)' : 'Presisi Sempurna (100% Accuracy)',
       icon: '🎯',
-      desc: 'Mencapai akurasi crimping 100% tanpa kesalahan susunan pin kabel LAN.',
+      desc: isEn
+        ? 'Achieved 100% crimping accuracy with zero LAN cable pinout errors.'
+        : 'Mencapai akurasi crimping 100% tanpa kesalahan susunan pin kabel LAN.',
       unlocked: bestAccuracy >= 100,
       badgeColor: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
     },
     {
       id: 'speed_demon',
-      title: 'Kilat Crimping (Speed Demon)',
+      title: isEn ? 'Lightning Crimper (Speed Demon)' : 'Kilat Crimping (Speed Demon)',
       icon: '⚡',
-      desc: 'Menyelesaikan perakitan kabel berstandar T568A/B di bawah 30 detik.',
+      desc: isEn
+        ? 'Completed T568A/B cable assembly in under 30 seconds.'
+        : 'Menyelesaikan perakitan kabel berstandar T568A/B di bawah 30 detik.',
       unlocked: bestTime <= 30 && bestTime > 0,
       badgeColor: 'border-amber-500/40 bg-amber-500/10 text-amber-300'
     },
     {
       id: 'dual_standard',
-      title: 'Spesialis Dual Standar',
+      title: isEn ? 'Dual Standard Specialist' : 'Spesialis Dual Standar',
       icon: '🛡️',
-      desc: 'Berhasil merakit kabel dengan kedua standar T568A dan T568B.',
+      desc: isEn
+        ? 'Successfully assembled cables using both T568A and T568B standards.'
+        : 'Berhasil merakit kabel dengan kedua standar T568A dan T568B.',
       unlocked: hasT568A && hasT568B,
       badgeColor: 'border-blue-500/40 bg-blue-500/10 text-blue-300'
     },
     {
       id: 'network_scholar',
-      title: 'Pakar Jaringan (Level 2+)',
+      title: isEn ? 'Network Scholar (Level 2+)' : 'Pakar Jaringan (Level 2+)',
       icon: '📚',
-      desc: 'Mendapatkan lebih dari 500 XP dan naik ke Level 2 atau lebih tinggi.',
+      desc: isEn
+        ? 'Earned over 500 XP and reached Level 2 or higher.'
+        : 'Mendapatkan lebih dari 500 XP dan naik ke Level 2 atau lebih tinggi.',
       unlocked: totalXp >= 500 || level >= 2,
       badgeColor: 'border-purple-500/40 bg-purple-500/10 text-purple-300'
     },
     {
       id: 'netverse_veteran',
-      title: 'Master NetVerse (Level 5+)',
+      title: isEn ? 'NetVerse Master (Level 5+)' : 'Master NetVerse (Level 5+)',
       icon: '👑',
-      desc: 'Mencapai Level 5 dengan lebih dari 2000 XP gabungan Lab & Materi.',
+      desc: isEn
+        ? 'Reached Level 5 with over 2000 combined Lab & Theory XP.'
+        : 'Mencapai Level 5 dengan lebih dari 2000 XP gabungan Lab & Materi.',
       unlocked: totalXp >= 2000 || level >= 5,
       badgeColor: 'border-amber-400 bg-amber-400/20 text-amber-200'
     },
     {
       id: 'community_member',
-      title: 'Komunikator Komunitas',
+      title: isEn ? 'Community Communicator' : 'Komunikator Komunitas',
       icon: '🌐',
-      desc: 'Terdaftar aktif dalam jaringan sosial dan kolaborasi NetVerse.',
+      desc: isEn
+        ? 'Registered active member of the NetVerse learning community.'
+        : 'Terdaftar aktif dalam jaringan sosial dan kolaborasi NetVerse.',
       unlocked: true,
       badgeColor: 'border-teal-500/40 bg-teal-500/10 text-teal-300'
     }

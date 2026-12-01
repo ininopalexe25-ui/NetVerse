@@ -344,7 +344,7 @@ export function renderMateriViewer(
                     <span>3D Hardware</span>
                     <span class="px-1.5 py-0.5 rounded text-[9px] font-bold tracking-wider uppercase ${
                       materiFormat === '3d' ? 'bg-black/30 text-amber-950' : 'bg-amber-400/20 text-amber-300 border border-amber-400/30'
-                    }">Interaktif</span>
+                    }">${lang === 'en' ? 'Interactive' : 'Interaktif'}</span>
                   </button>
 
                   <!-- Soal Evaluasi & Ujian AI Tab (Revisi 3) -->
@@ -360,10 +360,10 @@ export function renderMateriViewer(
                     }"
                   >
                     <span>📝</span>
-                    <span>Soal Evaluasi</span>
+                    <span>${lang === 'en' ? 'Evaluation Exam' : 'Soal Evaluasi'}</span>
                     <span class="px-1.5 py-0.5 rounded text-[9px] font-bold tracking-wider uppercase ${
                       materiFormat === 'soal' ? 'bg-black/40 text-white' : 'bg-purple-500/20 text-purple-300 border border-purple-500/30'
-                    }">35 Soal + AI</span>
+                    }">${lang === 'en' ? '35 Qs + AI' : '35 Soal + AI'}</span>
                   </button>
                 </div>
 
@@ -412,28 +412,30 @@ export function renderMateriViewer(
                 <div class="space-y-1">
                   <div class="flex items-center gap-2">
                     <span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-purple-500/20 text-purple-300 border border-purple-500/40">
-                      Ujian Komprehensif Adaptif
+                      ${lang === 'en' ? 'Adaptive Comprehensive Exam' : 'Ujian Komprehensif Adaptif'}
                     </span>
                     <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-amber-400/20 text-amber-300 border border-amber-400/30">
                       Level ${userLevel || 1}
                     </span>
                   </div>
                   <h3 class="text-base sm:text-lg font-bold text-white tracking-tight">
-                    Evaluasi Kompetensi Jaringan Komputer (25 PG + 10 Uraian AI)
+                    ${lang === 'en' ? 'Computer Networking Competency Assessment (25 MCQ + 10 AI Essays)' : 'Evaluasi Kompetensi Jaringan Komputer (25 PG + 10 Uraian AI)'}
                   </h3>
                   <p class="text-xs text-slate-300 leading-relaxed max-w-2xl">
-                    Uji pemahaman mendalam Anda melalui 25 soal pilihan ganda dan 10 soal uraian terstandar. Jawaban uraian akan dikoreksi dan dianalisis secara semantik oleh <strong>Asisten AI NetVerse</strong> untuk memberikan umpan balik personal dan boost XP level.
+                    ${lang === 'en'
+                      ? 'Test your mastery across 25 multiple-choice questions and 10 technical essay prompts. Essay responses are semantically analyzed and graded by the <strong>NetVerse AI Assistant</strong> to deliver personalized feedback and level XP boosts.'
+                      : 'Uji pemahaman mendalam Anda melalui 25 soal pilihan ganda dan 10 soal uraian terstandar. Jawaban uraian akan dikoreksi dan dianalisis secara semantik oleh <strong>Asisten AI NetVerse</strong> untuk memberikan umpan balik personal dan boost XP level.'}
                   </p>
                 </div>
 
                 <!-- Exam Score / Progress Badge -->
                 <div class="flex flex-col items-end gap-1.5 shrink-0 font-mono text-xs">
                   <div class="px-3 py-1.5 rounded-lg bg-black/60 border border-white/10 text-white font-bold flex items-center gap-2">
-                    <span class="text-amber-400">⚡ PG: ${totalPgAnswered}/25</span>
+                    <span class="text-amber-400">⚡ ${lang === 'en' ? 'MCQ' : 'PG'}: ${totalPgAnswered}/25</span>
                     <span class="text-slate-600">•</span>
-                    <span class="text-purple-400">🤖 Esai: ${totalEssayGraded}/10</span>
+                    <span class="text-purple-400">🤖 ${lang === 'en' ? 'Essay' : 'Esai'}: ${totalEssayGraded}/10</span>
                   </div>
-                  <span class="text-[10px] text-emerald-400 font-semibold">Estimasi Reward: Hingga +${potentialXp} XP</span>
+                  <span class="text-[10px] text-emerald-400 font-semibold">${lang === 'en' ? `Estimated Reward: Up to +${potentialXp} XP` : `Estimasi Reward: Hingga +${potentialXp} XP`}</span>
                 </div>
               </div>
 
@@ -470,9 +472,9 @@ export function renderMateriViewer(
                 <div class="flex items-center justify-between border-b border-white/[0.08] pb-3">
                   <div class="flex items-center gap-2">
                     <span class="w-6 h-6 rounded-md bg-white/10 text-white font-bold text-xs flex items-center justify-center">A</span>
-                    <h4 class="text-sm font-bold text-white uppercase tracking-wider">Bagian 1: 25 Soal Pilihan Ganda</h4>
+                    <h4 class="text-sm font-bold text-white uppercase tracking-wider">${lang === 'en' ? 'Part 1: 25 Multiple Choice Questions' : 'Bagian 1: 25 Soal Pilihan Ganda'}</h4>
                   </div>
-                  <span class="text-xs font-mono text-slate-400">${pgCorrectCount} / 25 Benar</span>
+                  <span class="text-xs font-mono text-slate-400">${pgCorrectCount} / 25 ${lang === 'en' ? 'Correct' : 'Benar'}</span>
                 </div>
 
                 <div class="space-y-4">
@@ -480,6 +482,9 @@ export function renderMateriViewer(
                     const selectedOpt = examAnswers[q.id];
                     const isAnswered = selectedOpt !== undefined;
                     const isCorrect = isAnswered && selectedOpt === q.jawaban_benar;
+                    const diffLabel = lang === 'en'
+                      ? ({ dasar: 'Basic', menengah: 'Intermediate', mahir: 'Advanced' }[q.difficulty] || q.difficulty)
+                      : q.difficulty;
 
                     return `
                       <div class="p-4 sm:p-5 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-3">
@@ -492,7 +497,7 @@ export function renderMateriViewer(
                               <div class="flex items-center gap-2">
                                 <span class="text-[9px] font-semibold px-2 py-0.2 rounded-full uppercase font-mono ${
                                   q.difficulty === 'mahir' ? 'bg-rose-500/15 text-rose-300 border border-rose-500/30' : (q.difficulty === 'menengah' ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30')
-                                }">${q.difficulty}</span>
+                                }">${diffLabel}</span>
                                 <span class="text-[10px] text-slate-500">•</span>
                                 <span class="text-[10px] text-slate-400 font-medium">${q.konsep}</span>
                               </div>
@@ -539,7 +544,7 @@ export function renderMateriViewer(
                         ${examSubmitted ? `
                           <div class="pl-9 pt-2">
                             <div class="p-3 rounded-lg border text-xs leading-relaxed ${isCorrect ? 'bg-emerald-950/20 border-emerald-500/30 text-emerald-200' : 'bg-rose-950/20 border-rose-500/30 text-rose-200'}">
-                              <span class="font-bold block mb-0.5">${isCorrect ? '✓ Jawaban Anda Benar' : '✗ Jawaban Belum Tepat'}</span>
+                              <span class="font-bold block mb-0.5">${isCorrect ? (lang === 'en' ? '✓ Your Answer is Correct' : '✓ Jawaban Anda Benar') : (lang === 'en' ? '✗ Answer Incorrect' : '✗ Jawaban Belum Tepat')}</span>
                               <p class="text-[11px] opacity-90">${q.penjelasan[lang] || q.penjelasan.id}</p>
                             </div>
                           </div>
@@ -556,15 +561,18 @@ export function renderMateriViewer(
                 <div class="flex items-center justify-between border-b border-white/[0.08] pb-3">
                   <div class="flex items-center gap-2">
                     <span class="w-6 h-6 rounded-md bg-purple-500/20 text-purple-300 font-bold text-xs flex items-center justify-center">B</span>
-                    <h4 class="text-sm font-bold text-white uppercase tracking-wider">Bagian 2: 10 Soal Uraian (Koreksi Otomatis AI)</h4>
+                    <h4 class="text-sm font-bold text-white uppercase tracking-wider">${lang === 'en' ? 'Part 2: 10 Essay Questions (AI Auto-Grading)' : 'Bagian 2: 10 Soal Uraian (Koreksi Otomatis AI)'}</h4>
                   </div>
-                  <span class="text-xs font-mono text-purple-400">${totalEssayGraded} / 10 Dikoreksi AI</span>
+                  <span class="text-xs font-mono text-purple-400">${totalEssayGraded} / 10 ${lang === 'en' ? 'AI Graded' : 'Dikoreksi AI'}</span>
                 </div>
 
                 <div class="space-y-6">
                   ${sortedEssayQuestions.map((essay, idx) => {
                     const studentAns = examEssayAnswers[essay.id] || '';
                     const gradeResult = examEssayResults[essay.id] || null;
+                    const essayDiffLabel = lang === 'en'
+                      ? ({ dasar: 'Basic', menengah: 'Intermediate', mahir: 'Advanced' }[essay.difficulty] || essay.difficulty)
+                      : essay.difficulty;
 
                     return `
                       <div class="p-5 rounded-xl bg-white/[0.02] border border-white/[0.08] space-y-4">
@@ -576,7 +584,7 @@ export function renderMateriViewer(
                             <div class="flex items-center gap-2">
                               <span class="text-[9px] font-semibold px-2 py-0.2 rounded-full uppercase font-mono ${
                                 essay.difficulty === 'mahir' ? 'bg-rose-500/15 text-rose-300 border border-rose-500/30' : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
-                              }">${essay.difficulty}</span>
+                              }">${essayDiffLabel}</span>
                               <span class="text-[10px] text-slate-500">•</span>
                               <span class="text-[10px] text-slate-300 font-bold">${essay.judul[lang] || essay.judul.id}</span>
                             </div>
@@ -610,7 +618,7 @@ export function renderMateriViewer(
                                 <span class="px-3 py-1 rounded-md text-xs font-bold font-mono ${
                                   gradeResult.skor >= 75 ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : (gradeResult.skor >= 50 ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30' : 'bg-rose-500/15 text-rose-300 border border-rose-500/30')
                                 }">
-                                  Nilai AI: ${gradeResult.skor} / 100
+                                  ${lang === 'en' ? 'AI Score' : 'Nilai AI'}: ${gradeResult.skor} / 100
                                 </span>
                               </div>
                             ` : ''}
@@ -621,7 +629,7 @@ export function renderMateriViewer(
                             <div class="p-4 rounded-lg bg-black/40 border border-purple-500/30 space-y-2.5 animate-fadeIn">
                               <div class="flex items-center gap-2 text-xs font-bold text-purple-300">
                                 <span class="w-2 h-2 rounded-full bg-purple-400 animate-pulse"></span>
-                                <span>Analisis AI Assistant:</span>
+                                <span>${lang === 'en' ? 'AI Assistant Analysis:' : 'Analisis AI Assistant:'}</span>
                               </div>
                               <p class="text-xs text-slate-300 leading-relaxed">
                                 ${gradeResult.feedback}
@@ -631,7 +639,7 @@ export function renderMateriViewer(
                               <div class="pt-2 border-t border-white/[0.06] text-xs">
                                 <details class="cursor-pointer text-slate-400 hover:text-slate-200">
                                   <summary class="font-medium text-amber-400/90 hover:underline">
-                                    Lihat Panduan Konsep Ideal 🔑
+                                    ${lang === 'en' ? 'View Ideal Concept Guide 🔑' : 'Lihat Panduan Konsep Ideal 🔑'}
                                   </summary>
                                   <div class="mt-2 p-3 rounded bg-white/[0.02] border border-white/[0.04] text-[11px] text-slate-300 leading-relaxed">
                                     ${gradeResult.kunciKonsep}
@@ -652,9 +660,11 @@ export function renderMateriViewer(
               <!-- Exam Final Action Bar -->
               <div class="p-6 rounded-xl bg-black/60 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h3 class="text-sm font-bold text-white">Selesaikan Ujian & Klaim Hadiah XP</h3>
+                  <h3 class="text-sm font-bold text-white">${lang === 'en' ? 'Finish Exam & Claim XP Reward' : 'Selesaikan Ujian & Klaim Hadiah XP'}</h3>
                   <p class="text-xs text-slate-400 mt-0.5">
-                    Total Skor Anda: <strong class="text-white">${totalExamScore}%</strong> (PG: ${pgScore}% • Esai: ${avgEssayScore}%)
+                    ${lang === 'en'
+                      ? `Your Total Score: <strong class="text-white">${totalExamScore}%</strong> (MCQ: ${pgScore}% • Essay: ${avgEssayScore}%)`
+                      : `Total Skor Anda: <strong class="text-white">${totalExamScore}%</strong> (PG: ${pgScore}% • Esai: ${avgEssayScore}%)`}
                   </p>
                 </div>
 
@@ -664,7 +674,9 @@ export function renderMateriViewer(
                   class="min-h-12 px-6 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-xs sm:text-sm transition-all shadow-lg active:scale-95 flex items-center gap-2 shrink-0 cursor-pointer"
                 >
                   <span>🏆</span>
-                  <span>${examSubmitted ? 'Perbarui Hasil Ujian & XP' : `Kumpulkan Ujian & Dapatkan +${potentialXp} XP`}</span>
+                  <span>${examSubmitted
+                    ? (lang === 'en' ? 'Update Exam Result & XP' : 'Perbarui Hasil Ujian & XP')
+                    : (lang === 'en' ? `Submit Exam & Earn +${potentialXp} XP` : `Kumpulkan Ujian & Dapatkan +${potentialXp} XP`)}</span>
                   <span>&rarr;</span>
                 </button>
               </div>
@@ -915,9 +927,9 @@ export function renderMateriViewer(
                 <div class="p-5 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col justify-between space-y-3">
                   <div>
                     <div class="text-amber-400 text-lg mb-1">🧊</div>
-                    <h3 class="text-sm font-bold text-white">Inspeksi 3D Hardware</h3>
+                    <h3 class="text-sm font-bold text-white">${lang === 'en' ? '3D Hardware Inspection' : 'Inspeksi 3D Hardware'}</h3>
                     <p class="mt-1 text-xs text-slate-400 leading-relaxed">
-                      Jelajahi model 3D perangkat terkait topik modul ini secara langsung.
+                      ${lang === 'en' ? 'Explore interactive 3D hardware models directly related to this module topic.' : 'Jelajahi model 3D perangkat terkait topik modul ini secara langsung.'}
                     </p>
                   </div>
                   <button
@@ -925,7 +937,7 @@ export function renderMateriViewer(
                     data-materi-format="3d"
                     class="min-h-11 px-4 rounded-lg bg-amber-400 text-black hover:bg-amber-300 text-xs font-bold transition-all shadow-md active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    <span>Buka 3D Hardware</span>
+                    <span>${lang === 'en' ? 'Open 3D Hardware' : 'Buka 3D Hardware'}</span>
                     <span>&rarr;</span>
                   </button>
                 </div>
@@ -934,9 +946,9 @@ export function renderMateriViewer(
                 <div class="p-5 rounded-xl bg-purple-500/[0.04] border border-purple-500/20 flex flex-col justify-between space-y-3">
                   <div>
                     <div class="text-purple-400 text-lg mb-1">📝</div>
-                    <h3 class="text-sm font-bold text-white">Soal Evaluasi Adaptif (35 Soal)</h3>
+                    <h3 class="text-sm font-bold text-white">${lang === 'en' ? 'Adaptive Evaluation Exam (35 Qs)' : 'Soal Evaluasi Adaptif (35 Soal)'}</h3>
                     <p class="mt-1 text-xs text-slate-400 leading-relaxed">
-                      25 pilihan ganda & 10 uraian dengan koreksi otomatis AI dan boost XP.
+                      ${lang === 'en' ? '25 multiple-choice questions & 10 essays with automated AI grading and XP rewards.' : '25 pilihan ganda & 10 uraian dengan koreksi otomatis AI dan boost XP.'}
                     </p>
                   </div>
                   <button
@@ -944,7 +956,7 @@ export function renderMateriViewer(
                     data-materi-format="soal"
                     class="min-h-11 px-4 rounded-lg bg-purple-600 text-white hover:bg-purple-500 text-xs font-bold transition-all shadow-md active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    <span>Mulai Ujian Evaluasi</span>
+                    <span>${lang === 'en' ? 'Start Evaluation Exam' : 'Mulai Ujian Evaluasi'}</span>
                     <span>&rarr;</span>
                   </button>
                 </div>
