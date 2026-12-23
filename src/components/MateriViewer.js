@@ -478,13 +478,42 @@ export function renderMateriViewer(
                 </div>
 
                 <div class="space-y-4">
-                  ${sortedPgQuestions.map((q, idx) => {
+                  ${(() => {
+                    const KONSEP_EN_MAP = {
+                      'OSI Layer 2 (Data Link)': 'OSI Layer 2 (Data Link)',
+                      'Media Transmisi UTP': 'UTP Transmission Media',
+                      'Standar T568B': 'T568B Wiring Standard',
+                      'Batas Jarak Transmisi': 'Transmission Distance Limit',
+                      'Alat Pengujian Jaringan': 'Network Cable Testing',
+                      'Prinsip Twisted Pair & Crosstalk': 'Twisted Pair & Crosstalk Physics',
+                      'Mekanisme Switching Layer 2': 'Layer 2 Switching Mechanism',
+                      'Flooding Unknown Unicast': 'Unknown Unicast Flooding',
+                      'Domain Jaringan Switch': 'Collision vs Broadcast Domains',
+                      'Spanning Tree Protocol (STP)': 'Spanning Tree Protocol (STP)',
+                      'Subnetting CIDR': 'CIDR Subnetting',
+                      'Tipe Kabel LAN': 'LAN Cable Types',
+                      'Transmisi Gigabit 1000BASE-T': '1000BASE-T Gigabit Signaling',
+                      'Troubleshooting Fisik Kabel': 'Physical Cable Troubleshooting',
+                      'Teknologi Auto-MDI/MDIX': 'Auto-MDI/MDIX Technology',
+                      'Arsitektur Fisik RJ-45 & RJ-11': 'RJ-45 & RJ-11 Physical Architecture',
+                      'IEEE 802.1Q Trunking': 'IEEE 802.1Q Trunking',
+                      'Router-on-a-Stick & Sub-interfaces': 'Router-on-a-Stick & Sub-interfaces',
+                      'Arsitektur Wi-Fi 6 & OFDMA': 'Wi-Fi 6 & OFDMA Architecture',
+                      'DHCP DORA Process': 'DHCP DORA Process',
+                      'Broadcast Storm & Looping L2': 'L2 Broadcast Storm & Looping',
+                      'Protokol ARP (Address Resolution)': 'ARP (Address Resolution Protocol)',
+                      'Power over Ethernet (PoE+)': 'Power over Ethernet (PoE+)',
+                      'Integritas Fisik Crosstalk NEXT': 'NEXT Crosstalk Signal Integrity',
+                      'Mekanisme IP Header TTL & ICMP': 'IP Header TTL & ICMP Mechanism'
+                    };
+                    return sortedPgQuestions.map((q, idx) => {
                     const selectedOpt = examAnswers[q.id];
                     const isAnswered = selectedOpt !== undefined;
                     const isCorrect = isAnswered && selectedOpt === q.jawaban_benar;
                     const diffLabel = lang === 'en'
                       ? ({ dasar: 'Basic', menengah: 'Intermediate', mahir: 'Advanced' }[q.difficulty] || q.difficulty)
                       : q.difficulty;
+                    const konsepLabel = lang === 'en' ? (KONSEP_EN_MAP[q.konsep] || q.konsep) : q.konsep;
 
                     return `
                       <div class="p-4 sm:p-5 rounded-xl bg-white/[0.02] border border-white/[0.06] space-y-3">
@@ -499,7 +528,7 @@ export function renderMateriViewer(
                                   q.difficulty === 'mahir' ? 'bg-rose-500/15 text-rose-300 border border-rose-500/30' : (q.difficulty === 'menengah' ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30')
                                 }">${diffLabel}</span>
                                 <span class="text-[10px] text-slate-500">•</span>
-                                <span class="text-[10px] text-slate-400 font-medium">${q.konsep}</span>
+                                <span class="text-[10px] text-slate-400 font-medium">${konsepLabel}</span>
                               </div>
                               <p class="text-xs sm:text-sm font-medium text-slate-200 leading-relaxed">
                                 ${q.soal[lang] || q.soal.id}
@@ -552,7 +581,8 @@ export function renderMateriViewer(
 
                       </div>
                     `;
-                  }).join('')}
+                  }).join('');
+                  })()}
                 </div>
               </div>
 

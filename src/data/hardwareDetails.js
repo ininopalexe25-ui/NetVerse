@@ -21,12 +21,12 @@ export const HARDWARE_DETAILS = {
     spesifikasiDetail: [
       { label: { id: 'Kapasitas Switching', en: 'Switching Capacity', jp: 'スイッチング容量', cn: '交换容量' }, value: '48 Gbps Non-Blocking' },
       { label: { id: 'Tingkat Penerusan (Forwarding Rate)', en: 'Packet Forwarding Rate', jp: 'パケット転送レート', cn: '包转发率' }, value: '35.71 Mpps (Million packets/s)' },
-      { label: { id: 'Tabel Alamat MAC', en: 'MAC Address Table', jp: 'MACアドレステーブル', cn: 'MAC地址表容量' }, value: '8.000 (8K) Entri Auto-learning' },
+      { label: { id: 'Tabel Alamat MAC', en: 'MAC Address Table', jp: 'MACアドレステーブル', cn: 'MAC地址表容量' }, value: { id: '8.000 (8K) Entri Auto-learning', en: '8,000 (8K) Auto-Learning Entries' } },
       { label: { id: 'Dukungan Standar IEEE', en: 'IEEE Standards', jp: '準拠規格', cn: '遵循网络标准' }, value: 'IEEE 802.3u, 802.3ab, 802.3x, 802.1Q, 802.1D STP, 802.1w RSTP' },
       { label: { id: 'Fitur Manajemen', en: 'Management Interfaces', jp: '管理インターフェース', cn: '设备管理方式' }, value: 'Web GUI HTTPS, CLI Serial Console (RJ-45), Telnet/SSH, SNMP v1/v2c/v3' },
       { label: { id: 'Port Uplink Khusus', en: 'Dedicated Uplink Ports', jp: 'アップリンクポート', cn: '上联端口' }, value: '2x 1.25 Gbps SFP Fiber Optical Slots' },
       { label: { id: 'Konsumsi Daya Maksimal', en: 'Max Power Consumption', jp: '最大消費電力', cn: '最大工作功耗' }, value: '18.4 Watt (Active Energy Saving IEEE 802.3az)' },
-      { label: { id: 'MTBF (Ketahanan Operasional)', en: 'MTBF Rating', jp: '平均故障間隔 (MTBF)', cn: '平均无故障运行时间' }, value: '> 500.000 Jam (~57 Tahun nonstop)' }
+      { label: { id: 'MTBF (Ketahanan Operasional)', en: 'MTBF Rating', jp: '平均故障間隔 (MTBF)', cn: '平均无故障运行时间' }, value: { id: '> 500.000 Jam (~57 Tahun nonstop)', en: '> 500,000 Hours (~57 Years Nonstop)' } }
     ],
     fiturUtama: {
       id: [
@@ -69,7 +69,7 @@ export const HARDWARE_DETAILS = {
   },
 
   'router-wifi': {
-    osiLayer: 'Layer 3 (Network Layer) & Layer 2 Nirkabel (802.11ax)',
+    osiLayer: { id: 'Layer 3 (Network Layer) & Layer 2 Nirkabel (802.11ax)', en: 'Layer 3 (Network) & Wireless Layer 2 (802.11ax)' },
     kategoriBadge: {
       id: 'Gerbang Internet & Router Nirkabel Wi-Fi 6',
       en: 'Internet Gateway & Wi-Fi 6 Wireless Router',
@@ -85,8 +85,8 @@ export const HARDWARE_DETAILS = {
     spesifikasiDetail: [
       { label: { id: 'Kecepatan Nirkabel 5 GHz', en: '5 GHz Wireless Throughput', jp: '5GHz 無線通信速度', cn: '5 GHz 无线速率' }, value: '1201 Mbps (802.11ax, 80 MHz, 2x2 MIMO)' },
       { label: { id: 'Kecepatan Nirkabel 2.4 GHz', en: '2.4 GHz Wireless Throughput', jp: '2.4GHz 無線通信速度', cn: '2.4 GHz 无线速率' }, value: '574 Mbps (802.11ax, 40 MHz, 2x2 MIMO)' },
-      { label: { id: 'Port WAN Fisik', en: 'WAN Uplink Interface', jp: 'WANインターフェース', cn: 'WAN上联接口' }, value: '1x RJ-45 Gigabit 10/100/1000 Mbps (Warna Biru)' },
-      { label: { id: 'Port LAN Fisik', en: 'LAN Switch Interfaces', jp: 'LANインターフェース', cn: 'LAN千兆接口' }, value: '4x RJ-45 Gigabit 10/100/1000 Mbps (Warna Kuning)' },
+      { label: { id: 'Port WAN Fisik', en: 'WAN Uplink Interface', jp: 'WANインターフェース', cn: 'WAN上联接口' }, value: { id: '1x RJ-45 Gigabit 10/100/1000 Mbps (Warna Biru)', en: '1x RJ-45 Gigabit 10/100/1000 Mbps (Blue)' } },
+      { label: { id: 'Port LAN Fisik', en: 'LAN Switch Interfaces', jp: 'LANインターフェース', cn: 'LAN千兆接口' }, value: { id: '4x RJ-45 Gigabit 10/100/1000 Mbps (Warna Kuning)', en: '4x RJ-45 Gigabit 10/100/1000 Mbps (Yellow)' } },
       { label: { id: 'Protokol Keamanan Nirkabel', en: 'Security Encryption', jp: 'セキュリティ暗号化', cn: '无线安全加密' }, value: 'WPA3-Personal, WPA2-Enterprise, SPI Firewall, DoS Protection' },
       { label: { id: 'Teknologi Antena', en: 'Antenna Array', jp: 'アンテナ仕様', cn: '天线规格' }, value: '4x Fixed High-Gain Omnidirectional Antennas (Beamforming)' },
       { label: { id: 'Layanan Jaringan Terintegrasi', en: 'Integrated Network Services', jp: '内蔵ネットワーク機能', cn: '内置网络服务' }, value: 'DHCP Server, NAT/NAPT, Port Forwarding, DDNS, VPN Passthrough' },
@@ -148,11 +148,11 @@ export const HARDWARE_DETAILS = {
     },
     spesifikasiDetail: [
       { label: { id: 'Material Rangka', en: 'Frame Material', jp: '本体材質', cn: '钳体材质' }, value: 'High-Carbon Cold-Rolled Tool Steel' },
-      { label: { id: 'Mekanisme Penguncian', en: 'Locking Mechanism', jp: 'ラチェット機構', cn: '手柄锁止机制' }, value: 'Full-Cycle Ratchet Release (Mencegah kendor sebelum pres penuh)' },
+      { label: { id: 'Mekanisme Penguncian', en: 'Locking Mechanism', jp: 'ラチェット機構', cn: '手柄锁止机制' }, value: { id: 'Full-Cycle Ratchet Release (Mencegah kendor sebelum pres penuh)', en: 'Full-Cycle Ratchet Release (Ensures Full Crimp Depth)' } },
       { label: { id: 'Kavitas Cetakan Konektor', en: 'Connector Cavities', jp: '対応コネクタ', cn: '支持压接接头' }, value: '8P8C (RJ-45 Cat 5e/Cat 6) & 6P6C/6P4C (RJ-11/RJ-12)' },
       { label: { id: 'Fitur Pemotong & Pengupas', en: 'Cutting & Stripping', jp: '切断・皮剥き機能', cn: '裁线与剥皮结构' }, value: 'Integrated Flush Cutters & Round Cable Stripper' },
       { label: { id: 'Material Pegangan', en: 'Handle Grip', jp: 'グリップ素材', cn: '把手包裹材料' }, value: 'Ergonomic Non-Slip TPR (Thermoplastic Rubber)' },
-      { label: { id: 'Toleransi Gigi Pres', en: 'Die Tooth Tolerance', jp: 'ダイス加工精度', cn: '压接齿距公差' }, value: '± 0.02 mm (Standar TIA-968-A)' }
+      { label: { id: 'Toleransi Gigi Pres', en: 'Die Tooth Tolerance', jp: 'ダイス加工精度', cn: '压接齿距公差' }, value: { id: '± 0.02 mm (Standar TIA-968-A)', en: '± 0.02 mm (TIA-968-A Standard)' } }
     ],
     fiturUtama: {
       id: [
@@ -210,11 +210,11 @@ export const HARDWARE_DETAILS = {
     },
     spesifikasiDetail: [
       { label: { id: 'Format Konektor', en: 'Connector Format', jp: 'コネクタ規格', cn: '接口标准类型' }, value: 'RJ-45 (8P8C) Modular Plug IEC 60603-7' },
-      { label: { id: 'Lapisan Kontak Pin', en: 'Contact Plating', jp: '接点メッキ', cn: '引脚触点镀层' }, value: '50 µ-inch Pure Gold over Phosphor Bronze (Anti-Oksidasi)' },
+      { label: { id: 'Lapisan Kontak Pin', en: 'Contact Plating', jp: '接点メッキ', cn: '引脚触点镀层' }, value: { id: '50 µ-inch Pure Gold over Phosphor Bronze (Anti-Oksidasi)', en: '50 µ-inch Pure Gold over Phosphor Bronze (Anti-Oxidation)' } },
       { label: { id: 'Kategori Kabel', en: 'Cable Category', jp: 'ケーブルカテゴリ', cn: '支持线缆规格' }, value: 'UTP Category 6 (250 MHz) & Category 5e (100 MHz)' },
       { label: { id: 'Diameter Kawat Konduktor', en: 'Conductor Gauge', jp: '芯線導体径', cn: '适用线芯线规' }, value: '23 AWG Solid Copper / 24 AWG Stranded' },
-      { label: { id: 'Resistansi Kontak Maksimal', en: 'Contact Resistance', jp: '接触抵抗', cn: '端子接触阻抗' }, value: '< 20 mΩ (Mili-Ohm)' },
-      { label: { id: 'Daya Tahan Sambungan', en: 'Mating Durability', jp: '挿抜耐久回数', cn: '插拔使用寿命' }, value: '> 1.000 Siklus Colok-Cabut Tanpa Penurunan Sinyal' }
+      { label: { id: 'Resistansi Kontak Maksimal', en: 'Contact Resistance', jp: '接触抵抗', cn: '端子接触阻抗' }, value: { id: '< 20 mΩ (Mili-Ohm)', en: '< 20 mΩ (Milli-Ohm)' } },
+      { label: { id: 'Daya Tahan Sambungan', en: 'Mating Durability', jp: '挿抜耐久回数', cn: '插拔使用寿命' }, value: { id: '> 1.000 Siklus Colok-Cabut Tanpa Penurunan Sinyal', en: '> 1,000 Mating Cycles Without Signal Degradation' } }
     ],
     fiturUtama: {
       id: [
@@ -257,7 +257,7 @@ export const HARDWARE_DETAILS = {
   },
 
   'server-rack': {
-    osiLayer: 'Infrastruktur Fisik Data Center (EIA-310-D)',
+    osiLayer: { id: 'Infrastruktur Fisik Data Center (EIA-310-D)', en: 'Physical Data Center Infrastructure (EIA-310-D)' },
     kategoriBadge: {
       id: 'Rak Enclosure Standar 19 Inci Enterprise',
       en: 'Enterprise 19-Inch Equipment Enclosure',
@@ -271,12 +271,12 @@ export const HARDWARE_DETAILS = {
       cn: '符合EIA-310-D与IEC 60297国际标准的重型冷轧钢机柜，标准内宽19英寸（482.6毫米）。前后门采用通风率达75%以上的高密蜂窝网孔门，垂直立柱激光雕刻U数标尺配M6方形孔，静态承重高达1000公斤。'
     },
     spesifikasiDetail: [
-      { label: { id: 'Tinggi Satuan Unit (U)', en: 'Rack Unit Height (U)', jp: 'ラックユニット (U)', cn: '单机架高度单位 (U)' }, value: '1U = 1.75 Inci (44.45 mm)' },
-      { label: { id: 'Lebar Standar Pemasangan', en: 'Mounting Width Span', jp: 'マウント有効幅', cn: '标准安装跨距' }, value: '19 Inci (482.6 mm) Antar Rel' },
-      { label: { id: 'Kapasitas Beban Statis', en: 'Static Weight Capacity', jp: '静止耐荷重', cn: '静态额定承重' }, value: '1.000 kg (1 Ton Peralatan Server)' },
+      { label: { id: 'Tinggi Satuan Unit (U)', en: 'Rack Unit Height (U)', jp: 'ラックユニット (U)', cn: '单机架高度单位 (U)' }, value: { id: '1U = 1.75 Inci (44.45 mm)', en: '1U = 1.75 Inches (44.45 mm)' } },
+      { label: { id: 'Lebar Standar Pemasangan', en: 'Mounting Width Span', jp: 'マウント有効幅', cn: '标准安装跨距' }, value: { id: '19 Inci (482.6 mm) Antar Rel', en: '19 Inches (482.6 mm) Rail-to-Rail' } },
+      { label: { id: 'Kapasitas Beban Statis', en: 'Static Weight Capacity', jp: '静止耐荷重', cn: '静态额定承重' }, value: { id: '1.000 kg (1 Ton Peralatan Server)', en: '1,000 kg (1 Metric Ton Server Load)' } },
       { label: { id: 'Rasio Ventilasi Pintu', en: 'Door Ventilation Ratio', jp: 'ドア通気口開口率', cn: '网孔门通风率' }, value: '> 75% Hexagonal Perforated Mesh' },
       { label: { id: 'Sistem Pentanahan Listrik', en: 'Grounding Busbar', jp: '接地（アース）機構', cn: '防静电接地母排' }, value: 'Copper Grounding Bar integrated to main earth' },
-      { label: { id: 'Kedalaman Rel Internal', en: 'Adjustable Rail Depth', jp: 'マウント有効奥行', cn: '立柱可调安装深度' }, value: '600 mm s/d 1000 mm (Dapat disesuaikan)' }
+      { label: { id: 'Kedalaman Rel Internal', en: 'Adjustable Rail Depth', jp: 'マウント有効奥行', cn: '立柱可调安装深度' }, value: { id: '600 mm s/d 1000 mm (Dapat disesuaikan)', en: '600 mm to 1000 mm (Adjustable)' } }
     ],
     fiturUtama: {
       id: [
@@ -333,11 +333,11 @@ export const HARDWARE_DETAILS = {
       cn: '分体式结构的网络检测仪表，包含主发射机（生成周期性步进电脉冲）与远端接收回路。具备快速/慢速（S档）两档时钟扫描模式，拥有8颗独立双绞线引脚LED灯及1颗金属屏蔽层（G）检测灯。'
     },
     spesifikasiDetail: [
-      { label: { id: 'Tipe Kabel yang Didukung', en: 'Supported Cable Types', jp: '対応ケーブル規格', cn: '支持检测线缆' }, value: 'RJ-45 (UTP / STP Cat 5e, 6, 6A) & RJ-11/12 (Telepon)' },
-      { label: { id: 'Kecepatan Pindai (Scan Speed)', en: 'Scanning Clock Rates', jp: 'スキャン速度切替', cn: '扫描时钟频率' }, value: 'Normal Scan (~1 Hz) & Slow Scan (~0.5 Hz untuk visual detail)' },
-      { label: { id: 'Deteksi Jenis Kerusakan', en: 'Fault Detection Modes', jp: '検出可能障害', cn: '可诊断物理故障' }, value: 'Open Circuit (Putus), Short Circuit (Korsleting), Crossed (Silang), Reversed (Terbalik)' },
-      { label: { id: 'Catu Daya Operasional', en: 'Power Source', jp: '電源仕様', cn: '供电电池规格' }, value: 'Baterai Kotak 9V 6F22 / Alkaline' },
-      { label: { id: 'Jarak Pengujian Maksimal', en: 'Max Test Distance', jp: '最大測定ケーブル長', cn: '最大有效测试长度' }, value: 'Hingga 300 Meter Jalur Kabel Horizontal' }
+      { label: { id: 'Tipe Kabel yang Didukung', en: 'Supported Cable Types', jp: '対応ケーブル規格', cn: '支持检测线缆' }, value: { id: 'RJ-45 (UTP / STP Cat 5e, 6, 6A) & RJ-11/12 (Telepon)', en: 'RJ-45 (UTP / STP Cat 5e, 6, 6A) & RJ-11/12 (Telephony)' } },
+      { label: { id: 'Kecepatan Pindai (Scan Speed)', en: 'Scanning Clock Rates', jp: 'スキャン速度切替', cn: '扫描时钟频率' }, value: { id: 'Normal Scan (~1 Hz) & Slow Scan (~0.5 Hz untuk visual detail)', en: 'Normal Scan (~1 Hz) & Slow Scan (~0.5 Hz for Detailed Inspection)' } },
+      { label: { id: 'Deteksi Jenis Kerusakan', en: 'Fault Detection Modes', jp: '検出可能障害', cn: '可诊断物理故障' }, value: { id: 'Open Circuit (Putus), Short Circuit (Korsleting), Crossed (Silang), Reversed (Terbalik)', en: 'Open Circuit, Short Circuit, Crossed Pairs, Reversed Polarity' } },
+      { label: { id: 'Catu Daya Operasional', en: 'Power Source', jp: '電源仕様', cn: '供电电池规格' }, value: { id: 'Baterai Kotak 9V 6F22 / Alkaline', en: '9V 6F22 Alkaline Block Battery' } },
+      { label: { id: 'Jarak Pengujian Maksimal', en: 'Max Test Distance', jp: '最大測定ケーブル長', cn: '最大有效测试长度' }, value: { id: 'Hingga 300 Meter Jalur Kabel Horizontal', en: 'Up to 300 Meters Horizontal Cable Run' } }
     ],
     fiturUtama: {
       id: [

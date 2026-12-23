@@ -305,7 +305,7 @@ export function renderCrimpingMaster(state, lang = state.lang || 'id') {
                               <div class="flex items-center justify-between mb-1.5">
                                 <span class="font-mono font-bold text-[10px] ${isMatch ? 'text-emerald-400' : 'text-rose-400'}">${t('crimping.pin', lang)} ${idx + 1}</span>
                                 <span class="text-[9px] font-semibold px-1.5 py-0.2 rounded ${isMatch ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
-                                  ${isMatch ? '✓ Benar' : '✗ Keliru'}
+                                  ${isMatch ? (lang === 'en' ? '✓ Match' : '✓ Benar') : (lang === 'en' ? '✗ Wrong' : '✗ Keliru')}
                                 </span>
                               </div>
 
@@ -317,8 +317,8 @@ export function renderCrimpingMaster(state, lang = state.lang || 'id') {
                                 
                                 ${!isMatch ? `
                                   <div class="text-[9px] text-slate-400 border-t border-white/[0.06] pt-1">
-                                    <span>Dipasang: </span>
-                                    <span class="text-rose-300 font-medium">${userWire ? userWire.name : 'Kosong'}</span>
+                                    <span>${lang === 'en' ? 'Placed: ' : 'Dipasang: '}</span>
+                                    <span class="text-rose-300 font-medium">${userWire ? userWire.name : (lang === 'en' ? 'Empty' : 'Kosong')}</span>
                                   </div>
                                 ` : ''}
                               </div>
@@ -335,13 +335,23 @@ export function renderCrimpingMaster(state, lang = state.lang || 'id') {
                         <span>${lang === 'en' ? 'Why This Sequence is Critical (Physics of Differential Signaling):' : (lang === 'jp' ? 'なぜこの配列順序が重要なのか（差動信号伝送の物理原理）:' : (lang === 'cn' ? '为什么线序必须严格遵守标准（差分高频信号物理机理）：' : `Mengapa Urutan Standar ${currentStandard} Wajib Diikuti:`))}</span>
                       </div>
                       <p class="text-slate-300 leading-relaxed text-[11px]">
-                        ${currentStandard === 'T568B' ? `
-                          Pada <strong>Standar T568B</strong>, Pin 1 (Putih-Oranye) dan Pin 2 (Oranye) bertindak sebagai pasangan <strong>Transmit (Tx+ dan Tx-)</strong>, sedangkan Pin 3 (Putih-Hijau) dan Pin 6 (Hijau) bertindak sebagai pasangan <strong>Receive (Rx+ dan Rx-)</strong>. 
-                          Pasangan kawat pin 3 dan 6 sengaja <em>membelah</em> pasangan kawat biru (pin 4 & 5) untuk mempertahankan simetri elektromagnetik dan membatalkan <strong>Near-End Crosstalk (NEXT)</strong>.
-                        ` : `
-                          Pada <strong>Standar T568A</strong>, posisi pasangan Hijau dan Oranye saling ditukar. Pin 1 (Putih-Hijau) dan Pin 2 (Hijau) bertindak sebagai Transmit (Tx), sedangkan Pin 3 (Putih-Oranye) dan Pin 6 (Oranye) bertindak sebagai Receive (Rx). 
-                          Posisi pasangan kawat Biru (pin 4 & 5) dan Cokelat (pin 7 & 8) tetap sama persis dengan standar T568B.
-                        `}
+                        ${lang === 'en' ? (
+                          currentStandard === 'T568B' ? `
+                            In the <strong>T568B Standard</strong>, Pin 1 (White-Orange) and Pin 2 (Orange) form the <strong>Transmit pair (Tx+ and Tx-)</strong>, while Pin 3 (White-Green) and Pin 6 (Green) form the <strong>Receive pair (Rx+ and Rx-)</strong>.
+                            Pins 3 and 6 deliberately <em>straddle</em> the center Blue pair (Pins 4 &amp; 5) to maintain RJ-11 backward compatibility, preserve electromagnetic symmetry, and cancel <strong>Near-End Crosstalk (NEXT)</strong>.
+                          ` : `
+                            In the <strong>T568A Standard</strong>, the Green and Orange pairs swap positions: Pin 1 (White-Green) and Pin 2 (Green) serve as Transmit (Tx), while Pin 3 (White-Orange) and Pin 6 (Orange) serve as Receive (Rx).
+                            The Blue (Pins 4 &amp; 5) and Brown (Pins 7 &amp; 8) pairs remain identical to T568B.
+                          `
+                        ) : (
+                          currentStandard === 'T568B' ? `
+                            Pada <strong>Standar T568B</strong>, Pin 1 (Putih-Oranye) dan Pin 2 (Oranye) bertindak sebagai pasangan <strong>Transmit (Tx+ dan Tx-)</strong>, sedangkan Pin 3 (Putih-Hijau) dan Pin 6 (Hijau) bertindak sebagai pasangan <strong>Receive (Rx+ dan Rx-)</strong>. 
+                            Pasangan kawat pin 3 dan 6 sengaja <em>membelah</em> pasangan kawat biru (pin 4 & 5) untuk mempertahankan simetri elektromagnetik dan membatalkan <strong>Near-End Crosstalk (NEXT)</strong>.
+                          ` : `
+                            Pada <strong>Standar T568A</strong>, posisi pasangan Hijau dan Oranye saling ditukar. Pin 1 (Putih-Hijau) dan Pin 2 (Hijau) bertindak sebagai Transmit (Tx), sedangkan Pin 3 (Putih-Oranye) dan Pin 6 (Oranye) bertindak sebagai Receive (Rx). 
+                            Posisi pasangan kawat Biru (pin 4 & 5) dan Cokelat (pin 7 & 8) tetap sama persis dengan standar T568B.
+                          `
+                        )}
                       </p>
                     </div>
 
@@ -349,13 +359,21 @@ export function renderCrimpingMaster(state, lang = state.lang || 'id') {
                     <div class="p-3 rounded-lg bg-emerald-500/[0.04] border border-emerald-500/20 text-xs text-slate-300 flex items-start gap-2.5">
                       <span class="text-amber-400 font-bold shrink-0 text-sm">💡</span>
                       <div class="space-y-0.5 text-[11px]">
-                        <span class="font-bold text-emerald-300">Tips Menghafal Cepat (Jembatan Keledai):</span>
+                        <span class="font-bold text-emerald-300">${lang === 'en' ? 'Quick Memory Tip (Pinout Mnemonic):' : 'Tips Menghafal Cepat (Jembatan Keledai):'}</span>
                         <p class="text-slate-300 leading-relaxed">
-                          ${currentStandard === 'T568B' ? `
-                            Pasangan <strong>Cokelat (7 & 8)</strong> selalu di ujung kanan. Pasangan <strong>Biru (4 & 5)</strong> selalu di tengah dengan kawat solid mendahului kawat belang (Biru dulu, baru Putih-Biru). Pasangan <strong>Hijau terbelah</strong> mengapit pasangan Biru (Pin 3 Putih-Hijau, Pin 6 Hijau).
-                          ` : `
-                            Cukup hafalkan susunan T568B, lalu <strong>tukar setiap warna Oranye dengan warna Hijau</strong>! Kawat Biru (4 & 5) dan Cokelat (7 & 8) posisinya tidak pernah berubah.
-                          `}
+                          ${lang === 'en' ? (
+                            currentStandard === 'T568B' ? `
+                              The <strong>Brown pair (7 &amp; 8)</strong> always sits on the far right. The <strong>Blue pair (4 &amp; 5)</strong> sits in the exact center with solid before striped (Blue, then White-Blue). The <strong>Green pair splits</strong> around Blue (Pin 3 White-Green, Pin 6 Green).
+                            ` : `
+                              Simply memorize T568B, then <strong>swap every Orange wire with Green</strong>! The Blue (4 &amp; 5) and Brown (7 &amp; 8) pairs never move.
+                            `
+                          ) : (
+                            currentStandard === 'T568B' ? `
+                              Pasangan <strong>Cokelat (7 & 8)</strong> selalu di ujung kanan. Pasangan <strong>Biru (4 & 5)</strong> selalu di tengah dengan kawat solid mendahului kawat belang (Biru dulu, baru Putih-Biru). Pasangan <strong>Hijau terbelah</strong> mengapit pasangan Biru (Pin 3 Putih-Hijau, Pin 6 Hijau).
+                            ` : `
+                              Cukup hafalkan susunan T568B, lalu <strong>tukar setiap warna Oranye dengan warna Hijau</strong>! Kawat Biru (4 & 5) dan Cokelat (7 & 8) posisinya tidak pernah berubah.
+                            `
+                          )}
                         </p>
                       </div>
                     </div>

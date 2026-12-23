@@ -20,6 +20,16 @@ import { generatePermanentUID, validateTagname, extractProfileMetadata, sanitize
 
 const initialLang = localStorage.getItem('netverse-lang') || 'en';
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function isValidUuid(val) {
+  return typeof val === 'string' && UUID_RE.test(val.trim());
+}
+function hasCloudAuthSession() {
+  const uid = state.session?.user?.id;
+  const tok = state.session?.access_token;
+  return Boolean(supabase && isValidUuid(uid) && tok && !String(tok).startsWith('local-'));
+}
+
 // Application State
 const state = {
   activeTab: 'workbench', // 'workbench' | 'crimping' | 'materi' | 'leaderboard' | 'social' | 'guru' | 'admin'
@@ -437,6 +447,7 @@ document.documentElement.setAttribute('dir', state.lang === 'ar' ? 'rtl' : 'ltr'
 
 // Profile Loader from Supabase
 async function loadUserProfile(userId) {
+  if (!isValidUuid(userId) || !hasCloudAuthSession()) return;
   try {
     const { data: profile, error } = await supabase
       .from('profiles')
@@ -514,6 +525,7 @@ async function loadUserProfile(userId) {
 
 // Learning Progress Loader from Supabase
 async function loadLearningProgress(userId) {
+  if (!isValidUuid(userId) || !hasCloudAuthSession()) return;
   try {
     const { data: progressRows, error } = await supabase
       .from('progres_belajar')
@@ -535,6 +547,7 @@ async function loadLearningProgress(userId) {
 
 // AI Tutor History Loader from Supabase
 async function loadAiTutorHistory(userId) {
+  if (!isValidUuid(userId) || !hasCloudAuthSession()) return;
   try {
     const { data: logs, error } = await supabase
       .from('ai_tutor_logs')
@@ -799,7 +812,7 @@ async function sendSocraticQuery(userQuery) {
   });
 
   // Asynchronously log interaction to Supabase ai_tutor_logs table
-  if (supabase) {
+  if (hasCloudAuthSession()) {
     try {
       supabase.from('ai_tutor_logs').insert([
         {
@@ -838,7 +851,7 @@ async function syncProfileXp(earnedAmount) {
   state.userProfile.total_xp += earnedAmount;
   state.userProfile.level = Math.floor(state.userProfile.total_xp / 500) + 1;
 
-  if (state.session?.user?.id) {
+  if (hasCloudAuthSession()) {
     try {
       await supabase
         .from('profiles')
@@ -1658,7 +1671,7 @@ async function verifyCrimping() {
     const playerName = getEffectiveUserName();
     const userId = state.session?.user?.id;
 
-    if (!userId || playerName.trim().toLowerCase() === 'user') {
+    if (!userId || playerName.trim().toLowerCase() === 'user' || !hasCloudAuthSession()) {
       renderApp();
       return;
     }
@@ -2296,18 +2309,23 @@ function attachEvents() {
           const avatarMeta = JSON.stringify({
             nickname: namaLengkap,
             tagname: state.userProfile?.tagname || 'NV001',
-            uid: state.userProfile?.uid || generatePermanentUID(state.session.user.id)
+            uid: state.userProfile?.uid || generatePermanentUID(state.session.user.id),
+            role: state.userProfile?.role || 'siswa'
           });
 
-          const { error } = await supabase
-            .from('profiles')
-            .update({
-              nama_lengkap: namaLengkap,
-              username: username,
-              avatar_url: avatarMeta,
-              diperbarui_pada: new Date().toISOString()
-            })
-            .eq('id', state.session.user.id);
+          let error = null;
+          if (hasCloudAuthSession()) {
+            const res = await supabase
+              .from('profiles')
+              .update({
+                nama_lengkap: namaLengkap,
+                username: username,
+                avatar_url: avatarMeta,
+                diperbarui_pada: new Date().toISOString()
+              })
+              .eq('id', state.session.user.id);
+            error = res.error;
+          }
 
           if (error) {
             state.authNotice = { type: 'error', message: t('authModal.profileUpdateErr', state.lang) };
@@ -2316,32 +2334,36 @@ function attachEvents() {
             state.userProfile.nickname = namaLengkap;
             state.userProfile.username = username;
 
-            // 1. Update Supabase Auth user metadata
-            try {
-              await supabase.auth.updateUser({
-                data: {
-                  full_name: namaLengkap,
-                  name: namaLengkap,
-                  nickname: namaLengkap,
-                  username: username
-                }
-              });
-              if (state.session?.user?.user_metadata) {
-                state.session.user.user_metadata.full_name = namaLengkap;
-                state.session.user.user_metadata.name = namaLengkap;
+            // 1. Update Supabase Auth user metadata (only if real cloud session)
+            if (hasCloudAuthSession()) {
+              try {
+                await supabase.auth.updateUser({
+                  data: {
+                    full_name: namaLengkap,
+                    name: namaLengkap,
+                    nickname: namaLengkap,
+                    username: username
+                  }
+                });
+              } catch (authErr) {
+                console.warn('Auth user metadata update notice:', authErr);
               }
-            } catch (authErr) {
-              console.warn('Auth user metadata update notice:', authErr);
+            }
+            if (state.session?.user?.user_metadata) {
+              state.session.user.user_metadata.full_name = namaLengkap;
+              state.session.user.user_metadata.name = namaLengkap;
             }
 
             // 2. Cascade updated name to all scores in skor_minigame
-            try {
-              await supabase
-                .from('skor_minigame')
-                .update({ player_name: namaLengkap })
-                .eq('user_id', state.session.user.id);
-            } catch (scoreErr) {
-              console.warn('Score player_name update notice:', scoreErr);
+            if (hasCloudAuthSession()) {
+              try {
+                await supabase
+                  .from('skor_minigame')
+                  .update({ player_name: namaLengkap })
+                  .eq('user_id', state.session.user.id);
+              } catch (scoreErr) {
+                console.warn('Score player_name update notice:', scoreErr);
+              }
             }
 
             // 3. Immediately update in memory state.scores
@@ -2858,8 +2880,8 @@ function attachEvents() {
         }, 5000);
       }
 
-      // Save to Supabase Cloud if user is authenticated
-      if (state.session?.user?.id) {
+      // Save to Supabase Cloud if user is authenticated with cloud session
+      if (hasCloudAuthSession() && isValidUuid(mId)) {
         try {
           await supabase.from('progres_belajar').upsert({
             user_id: state.session.user.id,

@@ -71,7 +71,7 @@ export function renderVirtualLab3D(devices = [], activeDeviceIndex = 0, selected
                 </span>
                 ${deepDetail?.osiLayer ? `
                   <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-medium bg-white/[0.05] text-slate-300 border border-white/10">
-                    ${deepDetail.osiLayer}
+                    ${typeof deepDetail.osiLayer === 'object' ? (deepDetail.osiLayer[lang] || deepDetail.osiLayer.en || deepDetail.osiLayer.id) : deepDetail.osiLayer}
                   </span>
                 ` : ''}
               </div>
@@ -220,7 +220,7 @@ export function renderVirtualLab3D(devices = [], activeDeviceIndex = 0, selected
                   </h3>
                 </div>
                 <span class="text-[10px] font-mono text-emerald-400 px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">
-                  TKJ Engineering Verified
+                  ${lang === 'en' ? 'Network Engineering Verified' : 'TKJ Engineering Verified'}
                 </span>
               </div>
 
@@ -248,7 +248,7 @@ export function renderVirtualLab3D(devices = [], activeDeviceIndex = 0, selected
                     ${deepDetail.spesifikasiDetail.map(s => `
                       <div class="p-2.5 px-3 flex items-start justify-between gap-3 text-xs">
                         <span class="text-slate-400 font-medium shrink-0">${s.label[lang] || s.label.en || s.label.id}</span>
-                        <span class="text-white font-mono font-semibold text-right">${s.value}</span>
+                        <span class="text-white font-mono font-semibold text-right">${typeof s.value === 'object' ? (s.value[lang] || s.value.en || s.value.id) : s.value}</span>
                       </div>
                     `).join('')}
                   </div>

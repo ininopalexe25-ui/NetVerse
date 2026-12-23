@@ -2,6 +2,16 @@ import { renderNetVerseLogo } from './Logo.js';
 import { t, SUPPORTED_LANGS, SUPPORTED_THEMES } from '../utils/i18n.js';
 import { normalizeRole, getRoleBadgeInfo } from '../utils/userProfiles.js';
 
+function getNavbarShortName(fullName, fallback) {
+  const clean = (fullName || '').trim();
+  if (!clean) return fallback;
+  const parts = clean.split(/\s+/);
+  if (parts.length >= 2 && /^(dr\.?|ir\.?|prof\.?|drs\.?|dra\.?|h\.?|hj\.?|a\.?|m\.?)$/i.test(parts[0])) {
+    return `${parts[0]} ${parts[1]}`;
+  }
+  return parts[0];
+}
+
 export function renderNavbar(activeTab, onNavigate, userProfile, session, theme = 'dark', lang = 'id') {
   const isAuthenticated = !!(session && userProfile && userProfile.id);
   const currentRole = isAuthenticated ? normalizeRole(userProfile?.role || 'siswa') : 'tamu';
@@ -35,8 +45,8 @@ export function renderNavbar(activeTab, onNavigate, userProfile, session, theme 
   const currentThemeObj = SUPPORTED_THEMES.find(th => th.code === theme) || SUPPORTED_THEMES[1];
 
   return `
-    <header class="fixed top-0 left-0 right-0 z-40 px-2 sm:px-6 pointer-events-none">
-      <div class="max-w-6xl xl:max-w-7xl mx-auto mt-2 sm:mt-4 pointer-events-auto">
+    <header class="fixed top-0 left-0 right-0 z-40 px-2 sm:px-6 pt-2 sm:pt-4 pb-3 pointer-events-none" style="background: linear-gradient(to bottom, var(--bg-base) 0%, var(--bg-base) 62%, transparent 100%);">
+      <div class="max-w-6xl xl:max-w-7xl mx-auto pointer-events-auto">
         <div class="rounded-xl px-2.5 sm:px-5 py-2 sm:py-2.5 bg-black/85 backdrop-blur-2xl border border-white/10 shadow-[0_16px_40px_rgba(0,0,0,0.6)] flex items-center justify-between transition-all">
           
           <!-- Brand Mark (Official Bespoke Vector Logo) -->
@@ -187,9 +197,9 @@ export function renderNavbar(activeTab, onNavigate, userProfile, session, theme 
                   ${(userProfile?.nama_lengkap || 'U').charAt(0).toUpperCase()}
                 </div>
                 <span class="hidden xl:flex flex-col items-start leading-tight">
-                  <span class="text-xs font-medium text-white max-w-[95px] truncate flex items-center gap-1">
-                    <span>${userProfile?.nama_lengkap?.split(' ')[0] || t('auth.profile', lang)}</span>
-                    <span class="text-[9px] font-bold px-1 py-0.2 rounded border ${roleBadge.badgeClass}">${roleBadge.label}</span>
+                  <span class="text-xs font-medium text-white max-w-[130px] truncate flex items-center gap-1">
+                    <span class="truncate">${getNavbarShortName(userProfile?.nama_lengkap, t('auth.profile', lang))}</span>
+                    <span class="text-[9px] font-bold px-1 py-0.2 rounded border shrink-0 ${roleBadge.badgeClass}">${roleBadge.label}</span>
                   </span>
                   <span class="text-[10px] text-slate-400">
                     ${t('auth.level', lang)} ${userProfile?.level || 1} · ${userProfile?.total_xp || 0} XP
@@ -287,13 +297,28 @@ export function renderNavbar(activeTab, onNavigate, userProfile, session, theme 
           </div>
 
           <!-- Mobile Auth Row -->
-          <div class="pt-2 border-t border-white/[0.08] flex items-center justify-between px-2">
-            <span class="text-xs text-slate-400">${isAuthenticated ? `${t('auth.level', lang)} ${userProfile?.level || 1} · ${userProfile?.total_xp || 0} XP` : t('auth.guestNote', lang)}</span>
+          <div class="pt-2.5 border-t border-white/[0.08] flex items-center justify-between gap-2 px-1.5">
+            ${isAuthenticated ? `
+              <div class="flex items-center gap-2 min-w-0">
+                <div class="w-7 h-7 rounded-md bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-xs font-bold text-amber-400 shrink-0">
+                  ${(userProfile?.nama_lengkap || 'U').charAt(0).toUpperCase()}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-semibold text-white truncate">${userProfile?.nama_lengkap || t('auth.profile', lang)}</span>
+                    <span class="text-[9px] font-bold px-1 py-0.2 rounded border shrink-0 ${roleBadge.badgeClass}">${roleBadge.label}</span>
+                  </div>
+                  <div class="text-[10px] text-slate-400">${t('auth.level', lang)} ${userProfile?.level || 1} · ${userProfile?.total_xp || 0} XP</div>
+                </div>
+              </div>
+            ` : `
+              <span class="text-xs text-slate-400">${t('auth.guestNote', lang)}</span>
+            `}
             <button 
               id="mobile-auth-trigger"
-              class="text-xs font-semibold text-amber-400 hover:underline py-1"
+              class="px-2.5 py-1.5 rounded-lg bg-amber-400/15 border border-amber-400/35 text-xs font-semibold text-amber-300 hover:bg-amber-400/25 shrink-0 cursor-pointer"
             >
-              ${isAuthenticated ? t('auth.profile', lang) : t('auth.login', lang)}
+              ${isAuthenticated ? (lang === 'en' ? 'Profile / Sign Out' : 'Profil / Keluar') : t('auth.login', lang)}
             </button>
           </div>
 

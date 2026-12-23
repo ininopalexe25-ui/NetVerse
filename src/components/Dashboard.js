@@ -489,7 +489,7 @@ export function renderDashboard(moduls = [], devices = [], activeDeviceIdx = 0, 
             </div>
             
             <div class="pt-2 flex items-center justify-between border-t border-white/[0.06]">
-              <span class="text-[11px] text-slate-400 font-mono">6 Model • WebGL 3D</span>
+              <span class="text-[11px] text-slate-400 font-mono">${lang === 'en' ? '6 Models • WebGL 3D' : '6 Model • WebGL 3D'}</span>
               <a href="#section-3d-lab" class="text-xs font-semibold text-amber-400 hover:text-amber-300 flex items-center gap-1">
                 <span>${t('dashboard.card3dAction', lang)}</span>
                 <span>&darr;</span>
@@ -558,7 +558,7 @@ export function renderDashboard(moduls = [], devices = [], activeDeviceIdx = 0, 
             </div>
             
             <div class="pt-2 flex items-center justify-between border-t border-white/[0.06]">
-              <span class="text-[11px] text-purple-400 font-mono">25 PG + 10 Uraian AI</span>
+              <span class="text-[11px] text-purple-400 font-mono">${lang === 'en' ? '25 MCQ + 10 AI Essays' : '25 PG + 10 Uraian AI'}</span>
               <button data-nav="materi" data-materi-format="soal" class="text-xs font-semibold text-purple-400 hover:text-purple-300 flex items-center gap-1 cursor-pointer">
                 <span>${t('dashboard.cardExamAction', lang)}</span>
                 <span>&rarr;</span>
@@ -593,7 +593,7 @@ export function renderDashboard(moduls = [], devices = [], activeDeviceIdx = 0, 
       </section>
 
       <!-- SECTION 3: Curriculum Track Roadmap (Alur Belajar Terstruktur) -->
-      <section class="space-y-6">
+      <section id="section-curriculum-roadmap" class="space-y-6">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-white/[0.08] pb-4">
           <div>
             <div class="text-xs font-semibold text-emerald-400 uppercase tracking-wider">${t('dashboard.roadmapTag', lang)}</div>

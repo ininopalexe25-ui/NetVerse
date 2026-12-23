@@ -1139,6 +1139,13 @@ export const DEVICE_TRANSLATIONS = {
         { name: 'RJ-45以太网电口 1–24', deskripsi: '连接局域网内的客户端电脑及网络接入终端。' },
         { name: 'Console控制口', deskripsi: '用于通过串行线缆连接终端进行直接本地带外命令行配置。' }
       ]
+    },
+    spesifikasi: {
+      en: {
+        port: '24x Gigabit RJ-45 + 2x SFP',
+        throughput: '48 Gbps Non-Blocking',
+        tipe: 'Layer 2 Managed Switch'
+      }
     }
   },
   'router-wifi': {
@@ -1172,6 +1179,14 @@ export const DEVICE_TRANSLATIONS = {
         { name: '千兆WAN接口 (蓝色)', deskripsi: '上联宽带光猫（Modem/ONU）或运营商互联网网关。' },
         { name: '千兆LAN接口 1–4 (黄色)', deskripsi: '连接内部局域网内的电脑终端或扩展交换机。' }
       ]
+    },
+    spesifikasi: {
+      en: {
+        standar: 'Wi-Fi 6 (IEEE 802.11ax)',
+        kecepatan: 'Up to 1.8 Gbps Dual-Band',
+        port: '1x WAN + 4x Gigabit LAN',
+        antena: '4x High-Gain Antennas'
+      }
     }
   },
   'crimping-tool': {
@@ -1201,6 +1216,14 @@ export const DEVICE_TRANSLATIONS = {
       cn: [
         { name: '8P8C压接模口', deskripsi: '用于将水晶头的8根镀金铜片触点精准压入双绞线线芯。' }
       ]
+    },
+    spesifikasi: {
+      en: {
+        slot: '8P8C (RJ-45), 6P4C (RJ-11)',
+        format: 'Native GLB PBR',
+        fungsi: 'Cut, Strip, and Crimp',
+        material: 'High-Carbon Tool Steel'
+      }
     }
   },
   'konektor-rj45': {
@@ -1230,6 +1253,14 @@ export const DEVICE_TRANSLATIONS = {
       cn: [
         { name: '8P8C镀金端子', deskripsi: '8个高导电性铜片触点与以太网接口建立电气接触。' }
       ]
+    },
+    spesifikasi: {
+      en: {
+        tipe: 'UTP Category 6',
+        konektor: 'RJ-45 (8P8C)',
+        frekuensi: 'Up to 250 MHz',
+        standar: 'TIA/EIA-568-B'
+      }
     }
   },
   'server-rack': {
@@ -1259,6 +1290,13 @@ export const DEVICE_TRANSLATIONS = {
       cn: [
         { name: '19英寸立柱导轨', deskripsi: '固定安装机架式服务器与交换机设备，标准1U高度为1.75英寸。' }
       ]
+    },
+    spesifikasi: {
+      en: {
+        standar: 'EIA-310-D · 19-Inch',
+        ventilasi: 'Perforated Mesh Doors',
+        aplikasi: 'Data Center & Network Lab'
+      }
     }
   },
   'lan-tester': {
@@ -1296,6 +1334,14 @@ export const DEVICE_TRANSLATIONS = {
         { name: '主机RJ-45接口', deskripsi: '插入待测网络跳线的一端接头。' },
         { name: '可分离式远端副机', deskripsi: '连接在长距离布线的另一端，支持远距离双端校验。' }
       ]
+    },
+    spesifikasi: {
+      en: {
+        fungsi: 'Cable Continuity & Pinout Test',
+        indikator: '8x LED + Ground (G)',
+        konektor: 'RJ-45 (8P8C) & RJ-11',
+        tipe: 'Master & Detachable Remote'
+      }
     }
   }
 };
@@ -1722,11 +1768,16 @@ export function getLocalizedDevice(device, lang = 'en') {
 
   if (!trans) return device;
 
+  const localizedSpec = lang !== 'id' && trans.spesifikasi
+    ? (trans.spesifikasi[lang] || trans.spesifikasi.en || device.spesifikasi)
+    : device.spesifikasi;
+
   return {
     ...device,
     nama: trans.nama[lang] || trans.nama.en || trans.nama.id || device.nama,
     deskripsi: trans.deskripsi[lang] || trans.deskripsi.en || trans.deskripsi.id || device.deskripsi,
-    hotspots: trans.hotspots[lang] || trans.hotspots.en || trans.hotspots.id || device.hotspots
+    hotspots: trans.hotspots[lang] || trans.hotspots.en || trans.hotspots.id || device.hotspots,
+    spesifikasi: localizedSpec
   };
 }
 
